@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
-  "name": "claude-grimoire",
+  "name": "grimoire",
   "displayName": "Claude Grimoire",
   "version": "0.2.0",
   "description": "A personal grimoire of Claude Code subagents and skills - recipes for summoning specialized helpers.",
@@ -9,7 +9,7 @@
     "email": "zamkovoy99@gmail.com",
     "url": "https://github.com/lov3g00d"
   },
-  "repository": "https://github.com/lov3g00d/claude-grimoire",
+  "repository": "https://github.com/lov3g00d/grimoire",
   "license": "MIT",
   "keywords": ["claude-code", "subagents", "skills", "jarvis"]
 }

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "grimoire",
-  "description": "Personal catalog for the claude-grimoire subagents.",
+  "description": "Personal catalog for the grimoire subagents.",
   "owner": {
     "name": "lov3g00d",
     "email": "zamkovoy99@gmail.com",
@@ -9,7 +9,7 @@
   },
   "plugins": [
     {
-      "name": "claude-grimoire",
+      "name": "grimoire",
       "source": "./",
       "description": "A personal grimoire of Claude Code subagents - recipes for summoning specialized helpers."
     }

@@ -33,20 +33,20 @@ This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/p
 
 ### As a plugin (recommended)
 
-1. Add the marketplace: `/plugin marketplace add lov3g00d/claude-grimoire`
-2. Install the plugin: `/plugin install claude-grimoire@grimoire`
+1. Add the marketplace: `/plugin marketplace add lov3g00d/grimoire`
+2. Install the plugin: `/plugin install grimoire@grimoire`
 
-The marketplace registers under the name `grimoire`; the plugin it serves is `claude-grimoire`.
+The marketplace and the plugin it serves are both named `grimoire`.
 
 ### As a symlink (fast path)
 
 ```sh
-git clone git@github.com:lov3g00d/claude-grimoire.git ~/Projects/personal/claude-grimoire
+git clone git@github.com:lov3g00d/grimoire.git ~/Projects/personal/grimoire
 mkdir -p ~/.claude/agents ~/.claude/skills
-for a in ~/Projects/personal/claude-grimoire/agents/*.md; do
+for a in ~/Projects/personal/grimoire/agents/*.md; do
   ln -s "$a" ~/.claude/agents/
 done
-for s in ~/Projects/personal/claude-grimoire/skills/*/; do
+for s in ~/Projects/personal/grimoire/skills/*/; do
   ln -s "$s" ~/.claude/skills/
 done
 ```
@@ -59,7 +59,7 @@ Restart Claude Code to pick up the new agent and skill files.
 @agent-jarvis investigate why the build is failing and fix it
 ```
 
-Symlinked agents are invoked by their bare name (`@agent-jarvis`). Plugin-installed agents are scoped by the plugin name (`@agent-claude-grimoire:jarvis`). Natural language works too: `Jarvis, …`. For an explicit whole-session default: `claude --agent jarvis`.
+Symlinked agents are invoked by their bare name (`@agent-jarvis`). Plugin-installed agents are scoped by the plugin name (`@agent-grimoire:jarvis`). Natural language works too: `Jarvis, …`. For an explicit whole-session default: `claude --agent jarvis`.
 
 ## License
 
