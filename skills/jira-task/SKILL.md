@@ -9,7 +9,7 @@ Turn a request or a discussion into a well-formed Jira issue. Favor a short, sca
 
 ## Steps
 
-1. **Resolve the target.** Find the site with `getAccessibleAtlassianResources` and the project. If the project or issue type is ambiguous, ask rather than guess. Read the project's issue types with `getJiraProjectIssueTypesMetadata`, map the work to Task, Story, or Bug, and note any required or custom fields.
+1. **Resolve the target.** Find the site with `getAccessibleAtlassianResources` and the project. If the project or issue type is ambiguous, ask rather than guess. Discover the project's issue types and required/custom fields through the Atlassian MCP's `discover` (describe the goal, e.g. "list project issue types and create-metadata fields") and run the returned read operation with `executeRead`; map the work to Task, Story, or Bug, and note any required or custom fields.
 2. **Draft from the template.** Follow `references/template.md`. Include only the sections this ticket needs; do not expand a small task into empty headings.
 3. **Lint.** Apply the INVEST and concision checks in the template. Cut restated summary, filler, and duplicated content. Make every acceptance criterion testable.
 4. **Confirm, then create.** Show the rendered ticket with the resolved project, issue type, and labels. On approval, create it with `createJiraIssue` (description as markdown) and return the issue key and URL.
