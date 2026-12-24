@@ -8,6 +8,7 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 - `skills/<name>/SKILL.md`: one skill per directory, with detail in `references/` and executables in `scripts/`.
 - `skills/run-untrusted/tests/`: stub tests for the sandbox wrapper.
 - `tests/check-catalog.sh`: checks that `README.md`, `agents/` and `skills/` agree.
+- `tests/check-skills.sh`: checks every `SKILL.md` for a matching `name`, a bounded `description`, and local links that resolve. `tests/test-check-skills.sh` holds its tests.
 - `.claude-plugin/plugin.json`: plugin manifest and version.
 - `.claude-plugin/marketplace.json`: marketplace entry pointing at this repo.
 - `README.md`: the public index of agents and skills.
@@ -37,12 +38,14 @@ Run after any change:
 
 ```sh
 claude plugin validate --strict .
-for f in skills/run-untrusted/scripts/*.sh skills/run-untrusted/tests/*.sh; do bash -n "$f" || break; done
+for f in skills/run-untrusted/scripts/*.sh skills/run-untrusted/tests/*.sh tests/*.sh; do bash -n "$f" || break; done
 skills/run-untrusted/tests/test-sandbox-run.sh
 tests/check-catalog.sh
+tests/check-skills.sh
+tests/test-check-skills.sh
 ```
 
-The test script uses a stub `podman` and starts no container. After a change to the wrapper, also run the self-test, which does start containers. Substitute any trusted image that is already local:
+The sandbox test script uses a stub `podman` and starts no container. After a change to the wrapper, also run the self-test, which does start containers. Substitute any trusted image that is already local:
 
 ```sh
 SANDBOX_IMAGE='docker.io/library/busybox:1.36' skills/run-untrusted/scripts/sandbox-selftest.sh
