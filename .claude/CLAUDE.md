@@ -6,7 +6,8 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 
 - `agents/<name>.md`: one subagent per file.
 - `skills/<name>/SKILL.md`: one skill per directory, with detail in `references/` and executables in `scripts/`.
-- `skills/run-untrusted/tests/`: the only test suite in the repo.
+- `skills/run-untrusted/tests/`: stub tests for the sandbox wrapper.
+- `tests/check-catalog.sh`: checks that `README.md`, `agents/` and `skills/` agree.
 - `.claude-plugin/plugin.json`: plugin manifest and version.
 - `.claude-plugin/marketplace.json`: marketplace entry pointing at this repo.
 - `README.md`: the public index of agents and skills.
@@ -38,6 +39,7 @@ Run after any change:
 claude plugin validate --strict .
 for f in skills/run-untrusted/scripts/*.sh skills/run-untrusted/tests/*.sh; do bash -n "$f" || break; done
 skills/run-untrusted/tests/test-sandbox-run.sh
+tests/check-catalog.sh
 ```
 
 The test script uses a stub `podman` and starts no container. After a change to the wrapper, also run the self-test, which does start containers. Substitute any trusted image that is already local:
