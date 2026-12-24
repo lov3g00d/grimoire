@@ -6,17 +6,17 @@ Compose the record from the sections below, in this order. Each carries an **inc
 
 **Title** (always) - `ADR-NNNN: <short noun phrase>`. Name the decision, not the problem. Prefer "ADR-0007: Serve tiles from an internal cache" over "ADR-0007: Tile performance".
 
-**Status** (always, once more than one ADR exists) - one of `proposed | rejected | accepted | deprecated | superseded by ADR-XXXX`. This is how supersession works; it is one line and cheap.
+**Status** (always) - one of `proposed | rejected | accepted | deprecated | superseded by ADR-XXXX`. Use `accepted` only when the decision has been made; an open one is `proposed`. This is how supersession works; it is one line and cheap.
 
 **Date** (always) - `YYYY-MM-DD`. Anchors the decision in time.
 
 **Context** (always, 1-3 short paragraphs) - the forces at play: technical, organizational, and project-local. Neutral and factual. State the problem and the constraints without arguing for an answer.
 
-**Decision** (always, 1-3 sentences) - the response chosen, in active voice: "We will...". If a short "because" clarifies the choice, include it.
+**Decision** (always, 1-3 sentences) - the response chosen, in active voice: "We will..." when accepted, "We propose to..." while proposed. If a short "because" clarifies the choice, include it.
 
 **Considered options** (only when the choice was contested) - the alternatives weighed and, in a line each, why they lost. Omit for a forced or obvious decision. This is the most valuable optional field when it applies and pure padding when it does not.
 
-**Consequences** (always) - the resulting context after the decision, positive and negative. Name the new constraints, the follow-on work, and what gets harder. A reader trusts the record that lists its downsides.
+**Consequences** (always) - the resulting context after the decision, positive and negative, with at least one cost. Name the new constraints, the follow-on work, and what gets harder. A reader trusts the record that lists its downsides.
 
 ## Concision rules
 

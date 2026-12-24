@@ -8,11 +8,11 @@ Compose the record from the sections below, in this order. Each carries an **inc
 
 **Summary** (always, 2-3 sentences) - what broke, how long it lasted, and the impact, in plain language. A reader who reads only this line should understand the incident.
 
-**Metadata** (always, one line) - severity, date, and duration. Add authors or a review link only if your tooling expects them.
+**Metadata** (always, one line) - severity, date, and duration. Add `Status: open` while the incident is live or the analysis is unfinished; an open record states causes as hypotheses and leaves resolution and lessons out until they are known. Add authors or a review link only if your tooling expects them.
 
 **Impact** (always) - quantified damage: who and what was affected, for how long, and by how much. Use a table when it carries the numbers better than prose (requests failed, users affected, revenue, SLO burn).
 
-**Timeline** (always) - chronological events with timestamps (state the zone, prefer UTC), each linked to its evidence: the alert, the graph, the deploy, the message. Detection and resolution are points on this line.
+**Timeline** (always) - chronological events with timestamps (state the zone, prefer UTC), each linked to its evidence: the alert, the graph, the deploy, the message. Mark an entry that rests on recollection `(unverified)`. Detection and resolution are points on this line.
 
 **Detection** (only when detection was slow or a problem) - how the incident was found and how long that took. This is where mean-time-to-detect action items come from. If detection was immediate and clean, fold it into the timeline.
 
@@ -24,7 +24,7 @@ Compose the record from the sections below, in this order. Each carries an **inc
 
 **Lessons learned** (always) - what went well and what went wrong, honestly. Add a "where we got lucky" note when a near-miss in the response is worth surfacing, so the next response does not rely on luck.
 
-**Action items** (always) - the follow-ups that prevent recurrence, each with an **owner** and a **tracked ticket**. An unowned action item is a wish. Prefer systemic fixes over "be more careful".
+**Action items** (always) - the follow-ups that prevent recurrence, each with an **owner**, a **tracked ticket**, and a **done-when** check. An unowned action item is a wish: flag it `needs owner` or `needs ticket` instead of guessing one. Prefer systemic fixes over "be more careful".
 
 ## Blameless-language check
 
@@ -39,6 +39,7 @@ Compose the record from the sections below, in this order. Each carries an **inc
 - Quantify impact; "significant impact" tells a reader nothing.
 - Omit a section rather than write "N/A" or a placeholder.
 - Every action item is verifiable and owned. Cut aspirations that no one will track.
+- A `needs owner` or `(unverified)` flag is a finding, not a placeholder; keep it visible.
 
 ## Example (brief outage, granular sections rightly omitted)
 
@@ -77,4 +78,6 @@ Compose the record from the sections below, in this order. Each carries an **inc
 
     ## Action items
     - Add schema validation rejecting an empty `db.pool.max`. Owner: @dbteam, TICKET-501.
+      Done when a deploy with an empty value fails in CI.
     - Surface recent deploys in the incident channel on alert. Owner: @sre, TICKET-502.
+      Done when a test alert posts the last three deploys.
