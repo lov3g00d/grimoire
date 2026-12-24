@@ -1,6 +1,6 @@
 ---
 name: adr
-description: Capture an architecture decision as a well-formed ADR in a consistent, lightweight structure. Use when the user wants to record a technical decision, document why an approach was chosen over the alternatives, write an ADR, or turn a design discussion into a durable record. Produces a lean record (context, decision, consequences) grounded in the Nygard and MADR conventions.
+description: Capture an architecture decision as a well-formed ADR in a consistent, lightweight structure. Use when the user wants to record a technical decision, document why an approach was chosen over the alternatives, write an ADR, or turn a design discussion into a durable record. Produces a lean record (context, decision, consequences) grounded in the Nygard and MADR conventions, marked proposed until the user says the decision is made. Records a decision; does not make one.
 ---
 
 # ADR
@@ -9,10 +9,12 @@ Capture an architecture decision as a short, durable record. An ADR explains why
 
 ## Steps
 
-1. **Gather the decision.** Establish what was decided, the forces that shaped it, and the alternatives that were genuinely on the table. If the decision itself is still open, say so; an ADR records a decision, it does not make one.
+1. **Gather the decision.** Establish what was decided, the forces that shaped it, and the alternatives that were genuinely on the table. Take the status from the user: `accepted` only when they say the decision is made. A decision still open is recorded as `proposed`, worded as a proposal, and never presented as settled.
 2. **Draft from the template.** Follow `references/template.md`. Include only the sections this decision needs; do not expand a forced or obvious choice into empty headings.
-3. **Lint.** Apply the concision checks in the template. State the decision in active voice ("We will..."). List consequences honestly, the negative ones too. Cut restated context and advocacy.
-4. **Number and place.** Suggest the next `NNNN-short-title.md` in sequence and a location, but treat both as conventions, not mandates. Confirm where the user wants it, then write the file.
+3. **Lint.** Apply the concision checks in the template. State the decision in active voice. List consequences honestly: at least one cost or new constraint. Cut restated context and advocacy.
+4. **Number and place.** Look for an existing ADR directory and numbering and follow them; otherwise suggest the next `NNNN-short-title.md` and a location as conventions, not mandates. Confirm where the user wants it, then write the file. Never overwrite an existing record.
+5. **Supersede with approval.** When the record replaces an earlier one, link each to the other. Changing the earlier record's status edits an existing file: show that one-line change and make it only when the user approves.
+6. **Verify.** Reread the written file: the number is unused, the status is one the template allows and matches what the user said, the date is absolute, and any linked record exists.
 
 ## Rules
 

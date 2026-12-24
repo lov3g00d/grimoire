@@ -26,6 +26,7 @@ A personal grimoire of [Claude Code](https://code.claude.com/docs/en/overview) s
 | [`jira-task`](skills/jira-task/SKILL.md) | Jira issue authoring. Turns a request or discussion into a lean, best-practice ticket (problem, work, acceptance criteria), resolves the project and issue type at runtime, and creates it via the Atlassian MCP after you confirm. |
 | [`adr`](skills/adr/SKILL.md) | Architecture decision records. Captures a technical decision as a lean, durable record (context, decision, consequences), grounded in the Nygard and MADR conventions, with alternatives included only when the choice was contested. |
 | [`postmortem`](skills/postmortem/SKILL.md) | Blameless incident postmortems. Turns an incident and its timeline into a learning-focused record (impact, timeline, contributing factors, owned action items), grounded in the Google SRE and PagerDuty conventions. |
+| [`run-untrusted`](skills/run-untrusted/SKILL.md) | Sandbox for code you have not vetted. Runs a cloned repo, downloaded script, or unknown package in a rootless Podman container with the network off unless you ask for it, a read-only copy of the source, an unprivileged user, and resource limits, after a self-test confirms the jail on your host. Needs Linux, rootless Podman, and an image you already trust and have pulled. A container is not a hard boundary: it shares the host kernel, so it is not enough on its own for code you believe is hostile. [Limits](skills/run-untrusted/references/sandbox.md). |
 
 ## Install
 
