@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "grimoire",
   "displayName": "Claude Grimoire",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A personal grimoire of Claude Code subagents and skills - recipes for summoning specialized helpers.",
   "author": {
     "name": "lov3g00d",
