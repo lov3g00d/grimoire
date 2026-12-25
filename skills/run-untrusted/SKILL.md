@@ -1,6 +1,6 @@
 ---
 name: run-untrusted
-description: Run code from an untrusted or internet source (a freshly cloned repo, a downloaded script, an unknown npm/pip/cargo package, a gist) that could be malware inside an isolated, network-less, rootless-podman container instead of on the host. Use before executing, building, installing, or testing any third-party code the user did not write and has not vetted. Covers verifying the jail on this host, choosing a trusted image, bringing results back out, and when a container is not a strong enough boundary.
+description: Run code from an untrusted or internet source (a cloned repo, a downloaded script, an unknown npm/pip/cargo package, a gist) that could be malware inside an isolated, network-less, rootless-podman container instead of on the host. Use before executing, building, installing, or testing any third-party code the user did not write and has not vetted. Covers verifying the jail on this host, choosing a trusted image, bringing results back out, and when a container is not a strong enough boundary.
 compatibility: Requires Linux with a local rootless Podman engine and an already-pulled container image.
 ---
 

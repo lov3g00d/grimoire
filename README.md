@@ -1,45 +1,182 @@
-# Claude Grimoire
+# Grimoire
 
-A personal grimoire of [Claude Code](https://code.claude.com/docs/en/overview) subagents and skills - recipes for summoning specialized helpers.
+An engineering department for [Claude Code](https://code.claude.com/docs/en/overview), built for one person who runs a software factory: a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow.
 
-## Agents
+A role earns a file only when it changes results: by running something, by working in a separate context, or by holding a tool boundary. Roles that only add an opinion are left out, and [the reasons](#why-it-is-shaped-this-way) are cited.
+
+## How it is organised
+
+| Part | What it is | When it exists |
+| :--- | :--- | :--- |
+| **Seat** (`agents/`) | A subagent with its own context, tool list and return shape. The QA seat also runs as a session of its own with `claude --agent`. | Only when a role needs its own context or its own tool boundary |
+| **Playbook** (`skills/`) | A procedure or a set of domain rules with a fixed output. Most load into the session that does the work. Checkers run in a fresh context with the file-editing tools denied. | For anything repeatable |
+| **Protocol** (`skills/protocol/`) | The approval boundary, the handoff brief, three return shapes and four evidence marks. Seats preload it when delegated to. `stark` and `karnak` load it first when they run as the session. | Once |
+
+Knowledge lives in playbooks, so it travels to whoever does the work. A seat stays thin: what it takes in, the boundary it holds, what it hands back.
+
+## The department
+
+Each function below has a named carrier. Where Claude Code already ships one, Grimoire points at it instead of wrapping it.
+
+| Function | Carrier | Form |
+| :--- | :--- | :--- |
+| Requirements, acceptance criteria, slicing | `brief` | playbook |
+| Planning | `/plan` | built in |
+| Challenge of a plan before work starts | `challenge` | playbook, fresh context |
+| Architecture decisions | `adr` | playbook |
+| Threat modelling | `threat-model` | playbook |
+| Research on one question | `fury` | seat |
+| Research across many sources | `/deep-research` | built in |
+| Fact check of a document | `source-check` | playbook, fresh context |
+| Test design before code | `karnak` with `acceptance-kit` | seat, own session |
+| Implementation | `build`, in your session or with `stark` as a delegate | playbook, seat |
+| Verification against the brief | `karnak` with `evaluate` | seat, fresh session |
+| Behaviour check of a running change | `/verify` | built in |
+| Code review | `/code-review` | built in |
+| Security review of a change | `/security-review` | built in |
+| Triage of scanner and review findings | `triage` | playbook, fresh context |
+| Offensive security on an authorized target | `loki` | seat, read-only tools |
+| Hardening, detection, incident response | `defense` | playbook |
+| Infrastructure as code | `iac` | playbook |
+| Databases and migrations | `database` | playbook |
+| Release and delivery | `release` | playbook |
+| Observability and reliability | `observability` | playbook |
+| The local machine | `host` | playbook |
+| Untrusted third-party code | `run-untrusted` | playbook with a sandbox wrapper |
+| Documentation and announcements | `prose` | playbook |
+| Incident records | `postmortem` | playbook |
+| Tickets | `jira-task` | playbook |
+| Lessons and write-back | `retro` | playbook |
+| Memory housekeeping | `uatu` | seat |
+| A long task, end to end | `jarvis` | seat |
+| Approval and merge | you | |
+
+## Seats
 
 | Name | Role |
 | :--- | :--- |
-| [`jarvis`](agents/jarvis.md) | Coordinates work across specialties and verifies the combined result. Call it by name or use it when specialists' decisions depend on each other, such as planning a schema migration and its rollout. Send routine single-domain work straight to the specialist. |
-| [`shuri`](agents/shuri.md) | Infrastructure-as-code and platform engineer. Designs and reviews IaC modules, reads the plan or diff before it lands, hunts drift, and shapes Kubernetes manifests, Helm charts, and GitOps sync. Previews changes and leaves the apply or sync for you to trigger; works through whatever IaC and delivery tooling the repo already uses. |
-| [`quicksilver`](agents/quicksilver.md) | Release and delivery engineer. Designs and reviews CI/CD pipelines, plans cutovers and rollbacks, works out versioning and changelogs, and promotes an immutable artifact between environments. Rehearses the machinery and writes the ordered cutover plan; leaves the production trigger for you to pull. |
-| [`sage`](agents/sage.md) | Data and database engineer. Designs and reviews schemas, writes and rehearses migrations with their rollback, tunes slow queries from their plans, and reasons about backup and restore correctness. Rehearses a migration and its rollback on representative data before it runs; leaves the destructive production step for you to trigger. Tends the data inside the store, not the instance shuri provisions. |
-| [`forge`](agents/forge.md) | System craftsman. Housekeeping, cleanup, configuration, and debugging for the local machine you run. Works through the system's own management model (declarative or imperative) instead of assuming one, establishes a rollback point before any change, and leaves privileged activation (a rebuild or switch) to you. |
-| [`vision`](agents/vision.md) | Observability and SRE analyst. Characterizes reliability and performance from logs, metrics, and traces, root-causes incidents, and forecasts trends with confidence intervals. Writes the queries (PromQL, LogQL), the SLO/capacity report, and the forecast (RED, USE, Four Golden Signals, error budgets); stays on operational signal, not security. |
-| [`heimdall`](agents/heimdall.md) | Defensive-security counsel. Hardening, detection engineering, and IR for systems you own or operate. Writes the rules and runbooks (Sigma, YARA, Suricata, Falco, audit) rather than just describing them. |
-| [`loki`](agents/loki.md) | Offensive-security counsel. Recon planning, attack-surface mapping, and exploit reasoning on authorized targets (your systems, written scope, CTF/HTB). Requires authorization context before substantive analysis; refuses unauthorized targets. |
-| [`taskmaster`](agents/taskmaster.md) | Offensive-security mentor. Methodology coach for picking the right surface frame, phase, and tool category with their counter-indications. Teaches the craft (PTES, OWASP WSTG, MASTG, NIST SP 800-115, OSSTMM); coaches methodology rather than operating on live targets. |
-| [`fury`](agents/fury.md) | Research and intelligence analyst. Investigates a topic across many sources, establishes non-obvious facts, and compares options on the evidence. Prefers the primary source, cross-checks load-bearing claims, anchors version- and time-sensitive answers to what it verified, and marks each claim verified, inferred, or assumed. |
-| [`urich`](agents/urich.md) | Technical writer. Prose that ships under your name: pull requests, ADRs, READMEs, runbooks, release notes, announcements. Reads the source it describes before writing, mirrors the venue's existing voice, and strips the patterns that read as machine-generated. |
-| [`uatu`](agents/uatu.md) | Memory housekeeper. Consolidates, dedupes, and prunes the file-based memory stores (per-project memory and subagent memory at every scope), and audits instruction files, a shared vault and other agents' memory for overlap: merges overlapping entries, normalizes dates, repairs `[[links]]` and index pointers, enforces the type taxonomy and don't-save rules, and keeps each `MEMORY.md` under the 200-line injection cap. Operates on memory files only; proposes destructive changes as a diff first. |
+| [`jarvis`](agents/jarvis.md) | Lead engineer. Owns one self-contained task end to end in its own context: an investigation, a review, a multi-step change. Loads the playbook for the domain it works in and returns findings or a receipt. |
+| [`fury`](agents/fury.md) | Research analyst. Answers one bounded question from sources it read in that run, with a source and an evidence mark on every claim. Read-only tools. |
+| [`stark`](agents/stark.md) | Developer. Builds one independent slice against an approved brief in its own context and hands back a receipt. In your own session, load `build` instead. Never reads a kit's holdout or controls. |
+| [`karnak`](agents/karnak.md) | QA. Writes the acceptance kit for one slice before any code exists, or runs a frozen kit against a candidate, never both in one session. Runs as its own session. The builder never starts it. |
+| [`loki`](agents/loki.md) | Offensive security. Attack-surface mapping and vulnerability-class review, only on a target you own, a written scope, or a named lab box. Read-only tools. Advises on method when there is no target. |
+| [`uatu`](agents/uatu.md) | Memory keeper. Consolidates and prunes file-based agent memory, repairs indexes and links, and proposes destructive changes as a diff first. No shell. |
 
-## Skills
+## Playbooks
+
+### The factory line
 
 | Name | Role |
 | :--- | :--- |
-| [`jira-task`](skills/jira-task/SKILL.md) | Jira issue authoring. Turns a request or discussion into a lean, best-practice ticket (problem, work, acceptance criteria), resolves the project and issue type at runtime, and creates it via the Atlassian MCP after you confirm. |
-| [`adr`](skills/adr/SKILL.md) | Architecture decision records. Captures a technical decision as a lean, durable record (context, decision, consequences), grounded in the Nygard and MADR conventions, with alternatives included only when the choice was contested. |
-| [`postmortem`](skills/postmortem/SKILL.md) | Blameless incident postmortems. Turns an incident and its timeline into a learning-focused record (impact, timeline, contributing factors, owned action items), grounded in the Google SRE and PagerDuty conventions. |
-| [`run-untrusted`](skills/run-untrusted/SKILL.md) | Sandbox for code you have not vetted. Runs a cloned repo, downloaded script, or unknown package in a rootless Podman container with the network off unless you ask for it, a read-only copy of the source, an unprivileged user, and resource limits, after a self-test confirms the jail on your host. Needs Linux, rootless Podman, and an image you already trust and have pulled. A container is not a hard boundary: it shares the host kernel, so it is not enough on its own for code you believe is hostile. [Limits](skills/run-untrusted/references/sandbox.md). |
+| [`brief`](skills/brief/SKILL.md) | Turns a request into an approved brief: goal, scope, criteria a check can decide, failure modes, and slices small enough to review. |
+| [`acceptance-kit`](skills/acceptance-kit/SKILL.md) | Writes the checks that decide whether one slice meets its brief, before the code: visible checks for the builder, hidden holdout cases, controls that prove the kit can fail, and a freeze. |
+| [`build`](skills/build/SKILL.md) | Builds one slice, or fixes a bug reproduction-first: plan, smallest diff, visible checks with their output, a receipt. |
+| [`evaluate`](skills/evaluate/SKILL.md) | Runs a frozen kit against a candidate and writes the run record. The verdict is read from the exit status and the per-case lines. |
+| [`retro`](skills/retro/SKILL.md) | Writes back what a piece of work taught: a solution note, a check that would catch it next time, one proposed memory entry. |
+
+### Independent checks
+
+Each runs in a fresh context that has not seen the conversation and returns findings. The file-editing tools, subagents, other skills and connectors are denied to it. The shell stays, because a checker has to search and fetch, so changing nothing is an instruction there and not a tool boundary. None of them is a gate.
+
+| Name | Role |
+| :--- | :--- |
+| [`challenge`](skills/challenge/SKILL.md) | The devil's advocate. A pre-mortem on a plan, brief or decision record: how it fails, what it assumes, the cheapest check for each. |
+| [`source-check`](skills/source-check/SKILL.md) | The fact checker. Every link resolves, every quotation is in the page it cites, every cited claim is supported, with the raw line behind each verdict. |
+| [`triage`](skills/triage/SKILL.md) | Sorts scanner and review findings into real, not real and cannot tell, with the code path that proves each. |
+
+### Domains
+
+| Name | Role |
+| :--- | :--- |
+| [`iac`](skills/iac/SKILL.md) | Infrastructure as code: plan, code and state read together, preview only, destroys treated as findings. |
+| [`release`](skills/release/SKILL.md) | Pipelines, promotion of one artifact by digest, cutover plans, and a rollback that was rehearsed. |
+| [`database`](skills/database/SKILL.md) | Schema changes and migrations with a rehearsed way back, query tuning from real plans. |
+| [`observability`](skills/observability/SKILL.md) | Logs, metrics and traces: the right statistic, a baseline before an anomaly, forecasts with their uncertainty. |
+| [`defense`](skills/defense/SKILL.md) | Hardening, detection rules in the target stack's own format, incident response. |
+| [`host`](skills/host/SKILL.md) | Changes to the machine in front of you, through its own management model, with a rollback point first. |
+| [`prose`](skills/prose/SKILL.md) | Writing that ships under your name: grounded in the source, in the voice of the venue, without machine tells. |
+
+### Records
+
+| Name | Role |
+| :--- | :--- |
+| [`adr`](skills/adr/SKILL.md) | Architecture decision records: context, decision, consequences, marked proposed until you say the decision is made. |
+| [`threat-model`](skills/threat-model/SKILL.md) | A lightweight threat model: trust boundaries, what can go wrong at each, the response, and the risks you accepted. |
+| [`postmortem`](skills/postmortem/SKILL.md) | Blameless incident postmortems: impact, timeline, contributing factors, owned action items. |
+| [`jira-task`](skills/jira-task/SKILL.md) | Jira issues: drafts a lean ticket, checks for duplicates, creates it once after you confirm, reads it back. |
+
+### Safety and protocol
+
+| Name | Role |
+| :--- | :--- |
+| [`run-untrusted`](skills/run-untrusted/SKILL.md) | Runs code you have not vetted in a rootless Podman container with the network off, a read-only copy of the source and resource limits. A container shares the host kernel, so it is not enough for code you believe is hostile. [Limits](skills/run-untrusted/references/sandbox.md). |
+| [`protocol`](skills/protocol/SKILL.md) | The working agreement: approval boundary, handoff brief, the findings, receipt and notes shapes, and the evidence marks verified, relayed, inferred and assumed. |
+
+## A change, start to finish
+
+```text
+request
+  -> brief           you approve it
+  -> challenge       optional, before anything is built on the plan
+  -> acceptance-kit  one per slice, written by karnak in its own session, then frozen
+  -> build           your session or a delegate, from the brief; the visible checks sit in the repository
+  -> evaluate        karnak in a fresh session; verdict from what the kit's command returns
+  -> /code-review    advisory
+  -> merge           yours
+  -> retro           when something went wrong on the way
+```
+
+Small changes skip steps. A one-line fix needs a brief of five lines and no kit. The order never changes: criteria before code, checks written by a session that does not build, a verdict from something that ran.
+
+## Under an operator
+
+The seats and playbooks are the same when another agent or a script relays for you. An operator in front of Claude Code needs to know five things:
+
+- It starts the QA seat as a session of its own, `claude --agent karnak`, to write a kit or to run one. It starts a build as a plain session that loads `build`. The two never share a session, and the builder never starts the QA seat.
+- It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or tag, the candidate and the base. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
+- It reads results in fixed shapes: findings, a receipt or notes from the protocol, and a kit receipt or a run record from the QA seat. A check that was not run is listed as not verified.
+- It places the kit's visible checks in the repository before a build, and passes the builder what a run record lists under "Fed back" and nothing else from it. The kit path stays with you.
+- It never asks a seat to judge work by reading it, never asks one for an approval, and never words an approval itself. A pass is what `evaluate` records, and approval comes from you, passed on word for word.
+
+## Why it is shaped this way
+
+- **Checks are written by a session that does not build.** Tests written after faulty code catch fewer faults: "generating tests after faulty code significantly reduces fault detection effectiveness" ([arXiv 2607.05139](https://arxiv.org/abs/2607.05139)). A test designer that wrote its tests without seeing the code produced more accurate tests than a model that wrote them right after the code ([AgentCoder, arXiv 2312.13010](https://arxiv.org/abs/2312.13010)).
+- **Verdicts come from something that ran.** In a benchmark with enforced roles, "Verifiers approve 49% of submissions that fail the deterministic grader" ([TeamBench, arXiv 2605.07073](https://arxiv.org/abs/2605.07073)). So no seat here passes or fails work by reading it, and there is no judge.
+- **No personas.** "adding personas in system prompts does not improve model performance" ([arXiv 2311.10054](https://arxiv.org/abs/2311.10054)). A seat states its inputs, tools, rules and return shape.
+- **No debate panel.** "Majority Voting alone accounts for most of the performance gains typically attributed to MAD" ([arXiv 2508.17536](https://arxiv.org/abs/2508.17536)). The devil's advocate is one pre-mortem pass, grounded in the document.
+- **A fresh context for every check.** "A fresh reviewer does help, because it hasn't seen your reasoning", and "A reviewer that's asked to find problems will always find *something*." ([Claude Code best practices](https://code.claude.com/docs/en/best-practices)). So checkers run once, report in a fixed shape, and have no quota to fill.
+- **Citations are checked against the page.** Deep-research agents keep their links valid and still "achieve only 39-77% factual accuracy" against the cited source ([arXiv 2605.06635](https://arxiv.org/abs/2605.06635)).
+- **Knowledge sits in focused playbooks.** Curated skills raised pass rates in [SkillsBench](https://arxiv.org/abs/2602.12670), and focused ones did better than exhaustive bundles.
+
+Left out on purpose: a judge, a debate panel, a planner or architect agent, a debugger agent, persona reviewers, and wrappers around `/code-review`, `/security-review` and `/deep-research`.
+
+None of this is measured on your work yet. The claims above are about the shape, not about this plugin. `stark` and `karnak` are the newest seats and the least proven.
+
+## Measure it
+
+`evals/` holds a small suite for [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), which runs each case with the plugin and without it and reports the difference. Each run is a full Claude session on your own plan, so start with one case.
+
+```sh
+claude plugin eval . --case brief-from-request --runs 1
+claude plugin eval .
+```
+
+A part that does not beat the run without the plugin is a candidate for deletion.
 
 ## Install
 
-This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins-reference) and its own [marketplace](https://code.claude.com/docs/en/plugin-marketplaces). Install it as a plugin, or symlink the agents into your user directory. Either way you need a Claude Code version with plugin support (run `/plugin`; if the command is missing, update Claude Code).
+This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins-reference) and its own [marketplace](https://code.claude.com/docs/en/plugin-marketplaces).
 
-### As a plugin (recommended)
+Checked on Claude Code 2.1.347. The `disallowed-tools` field in a skill arrived in 2.1.152, so on an older version the checkers keep their tools. The eval suite needs 2.1.269 or later.
+
+### As a plugin
 
 1. Add the marketplace: `/plugin marketplace add lov3g00d/grimoire`
 2. Install the plugin: `/plugin install grimoire@grimoire`
 
-The marketplace and the plugin it serves are both named `grimoire`.
+Plugin parts are scoped by the plugin name: `grimoire:jarvis`, `/grimoire:brief`.
 
-### As a symlink (fast path)
+### As symlinks
 
 ```sh
 git clone git@github.com:lov3g00d/grimoire.git ~/Projects/personal/grimoire
@@ -52,15 +189,37 @@ for s in ~/Projects/personal/grimoire/skills/*/; do
 done
 ```
 
-Restart Claude Code to pick up the new agent and skill files.
+Linked parts use bare names: `jarvis`, `/brief`. Link all of them or none: the seats preload `protocol` and the playbooks link to each other. After an update, run the loop again and delete the links whose target is gone. A seat whose `protocol` link is missing starts without it, and the only warning goes to the debug log.
+
+A linked playbook wins over a project skill of the same name, so `build` or `release` from here replaces a repository's own. Use the plugin install where that matters.
+
+To try a checkout without installing anything, start a session with `claude --plugin-dir <path>`.
 
 ## Use
 
 ```text
-@agent-jarvis investigate why the build is failing and fix it
+/brief add rate limiting to the upload endpoint
+/challenge docs/briefs/0007-upload-limit.md
+@agent-fury which versions of the framework have the streaming parser bug?
+Jarvis, find out why the nightly build fails and fix it.
 ```
 
-Symlinked agents are invoked by their bare name (`@agent-jarvis`). Plugin-installed agents are scoped by the plugin name (`@agent-grimoire:jarvis`). Natural language works too: `Jarvis, …`. For an explicit whole-session default: `claude --agent jarvis`.
+These are the names of a linked install. With the plugin installed, or loaded with `--plugin-dir`, a mention carries the prefix: `@agent-grimoire:fury`.
+
+```sh
+claude --agent karnak "/acceptance-kit docs/briefs/0007-upload-limit.md ~/kits/0007-slice-1 slice 1"
+claude "/build slice 1 of docs/briefs/0007-upload-limit.md"
+claude --agent karnak "/evaluate ~/kits/0007-slice-1 <digest from the kit receipt> . main 1"
+```
+
+Two kinds of deny rule back the separation of builder and QA. Keep them in a settings file and start every build session with it, for example `claude --settings ~/.claude/build-session.json`:
+
+```json
+{ "permissions": { "deny": ["Agent(karnak)", "Agent(grimoire:karnak)", "Read(~/kits/**)"] } }
+```
+
+- The `Agent` rules stop the builder from starting the QA seat. `Agent(karnak)` matches a linked seat and `Agent(grimoire:karnak)` the plugin's. Each matches only its own spelling, which was checked on 2.1.347.
+- `Read(~/kits/**)` stops the builder's file tools from opening a kit. It does not cover every shell command, so keep kits out of the repository and out of its parent directory as well.
 
 ## License
 

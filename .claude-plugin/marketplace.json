@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "grimoire",
-  "description": "Personal catalog for the grimoire subagents and skills.",
+  "description": "Catalog for the grimoire plugin: seats, playbooks and a protocol for Claude Code.",
   "owner": {
     "name": "lov3g00d",
     "email": "zamkovoy99@gmail.com",
@@ -11,7 +11,7 @@
     {
       "name": "grimoire",
       "source": "./",
-      "description": "A personal grimoire of Claude Code subagents and skills - recipes for summoning specialized helpers."
+      "description": "An engineering department for Claude Code - seats, playbooks and one protocol for running a one-person software factory."
     }
   ]
 }

@@ -4,33 +4,49 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 
 ## Map
 
-- `agents/<name>.md`: one subagent per file.
-- `skills/<name>/SKILL.md`: one skill per directory, with detail in `references/` and executables in `scripts/`.
+- `agents/<name>.md`: one seat per file.
+- `skills/<name>/SKILL.md`: one playbook per directory, with detail in `references/` and executables in `scripts/`.
+- `skills/protocol/SKILL.md`: the shared protocol. Every seat lists it under `skills`.
+- `evals/<case>/`: cases for `claude plugin eval`. `evals/results/` is ignored by git.
 - `skills/run-untrusted/tests/`: stub tests for the sandbox wrapper.
 - `tests/check-catalog.sh`: checks that `README.md`, `agents/` and `skills/` agree.
-- `tests/check-skills.sh`: checks every `SKILL.md` for a matching `name`, a bounded `description`, and local links that resolve. `tests/test-check-skills.sh` holds its tests.
+- `tests/check-skills.sh`: checks every `SKILL.md` for a matching `name`, a `description` inside the format limit, and local links that resolve. It does not check the tighter budget set below and does not read `agents/`. `tests/test-check-skills.sh` holds its tests.
 - `.claude-plugin/plugin.json`: plugin manifest and version.
 - `.claude-plugin/marketplace.json`: marketplace entry pointing at this repo.
-- `README.md`: the public index of agents and skills.
+- `README.md`: the public index of seats and playbooks.
 - `.claude/CLAUDE.md`: this file. It lives here because a `CLAUDE.md` at the plugin root fails `claude plugin validate --strict`.
 
-## Agents and skills
+## Seat, playbook or protocol
 
-An agent is a role with judgment: a scope, a loop, hard rules, and what it hands back. A skill is a repeatable procedure with a fixed output shape that any agent or the main session can load. A new procedure goes in a skill; an agent gets added only when a role needs its own boundaries.
+Knowledge goes in a playbook. A seat is added only when a role needs its own context or its own tool boundary. A rule every part follows goes in the protocol, once.
 
-Agent rules:
+A role that only adds an opinion does not get a file. Before adding a seat, name what it executes or what it is kept from seeing, and add an eval case that can show it helps.
 
-- Every agent keeps `model: inherit`. Do not pin a model.
-- Least privilege that still lets the role work: a `tools` allowlist where the role is read-only by design, and no restriction that stops an engineering agent doing its requested job.
-- Approval boundary: requested local edits and disposable checks proceed. Shared-service writes, remote writes or publishes, and destructive or privileged steps need the user's own approval. A delegation brief never grants it and delegating never widens it. Without approval the agent returns the proposed action (the exact command or payload, as fits) and stops. Stricter user-only triggers in an individual agent still hold on top of this. Keep the wording consistent across agents when editing one.
-- Security agents get safety tightening only.
-- Name standards without version numbers or years.
+Do not wrap what Claude Code already ships: code review, security review, deep research, planning, verification.
 
-Skill rules:
+## Seats
 
-- `name` matches the directory. The description carries the trigger and the exclusions.
+A seat file opens with a paragraph that says what it takes in and hands back, then has `## Brief`, `## Method`, `## Rules` and `## Return`, in that order. A seat that can also run as the session adds a second opening paragraph that names the playbooks to load. Three seats differ and stay as they are: `loki` has `## Authorization gate` and `uatu` has `## Scope` where the others have `## Brief`, and `jarvis` keeps `## Course correction` between `## Method` and `## Rules`.
+
+- No persona text. State inputs, tools, rules and the return shape. One line naming the seat is enough.
+- Every seat keeps `model: inherit`. Do not pin a model.
+- Every seat preloads `protocol` through `skills`, and returns one of its three shapes or a shape its own playbook defines.
+- A `tools` allowlist where the role is read-only or narrow by design. A seat that must load a playbook while running as the session lists `Skill`. List `Glob` and `Grep` only on a seat without `Bash`: on macOS and Linux they resolve only then, and otherwise search runs through the shell.
+- `skills` preload works only when a seat is delegated to. A seat started with `claude --agent` gets nothing preloaded and its body replaces the default system prompt, so such a seat says in its body which playbooks to load first. `hooks`, `permissionMode`, `mcpServers` and `initialPrompt` are ignored for plugin agents, so do not rely on them.
+- The description says what the seat is for, when to use it, when not to, and what it returns. Keep it under 500 characters; every session pays for it.
+- Security seats get safety tightening only.
+
+## Playbooks
+
+- `name` matches the directory. The description carries the trigger and the exclusions and stays under 500 characters.
+- Frontmatter is strict YAML. A value with a colon followed by a space needs quotes or other wording: Claude Code repairs such a block quietly, and other parsers drop every field.
+- Sections: a short purpose, `## Steps` or `## Method`, `## Rules`, and the output shape or a template in `references/`.
 - Keep `SKILL.md` lean and move detail to `references/`, linked by relative path.
-- A skill that writes to an external system drafts first, asks for approval, writes once, and reads back.
+- A playbook that checks someone else's work sets `context: fork`, `background: false` and `disallowed-tools: Write, Edit, NotebookEdit, Agent, Skill, mcp__*`, and takes its target through `$ARGUMENTS`. It keeps `Bash`, because a fork on macOS and Linux has no other way to search. It carries its own copy of the findings shape, because a fork does not load the protocol. Edit those copies together with the protocol.
+- Do not set `agent:` on a forked playbook to one of this plugin's seats. The name does not resolve the same way in a plugin install and a symlink install.
+- A playbook that writes to an external system drafts first, asks for approval, writes once and reads back.
+- The approval boundary is in the protocol. Link to it; do not restate it.
+- Name standards without version numbers or years in these files. What a playbook writes for the user names the edition it checked.
 
 ## Validation
 
@@ -43,12 +59,21 @@ skills/run-untrusted/tests/test-sandbox-run.sh
 tests/check-catalog.sh
 tests/check-skills.sh
 tests/test-check-skills.sh
+for f in agents/*.md skills/*/SKILL.md; do sed -n '2,/^---$/p' "$f" | sed '$d' | yq . >/dev/null || echo "$f: frontmatter is not valid YAML"; done
 ```
+
+The last line needs `yq`. `claude plugin validate` does not catch a frontmatter block that only parses after a repair.
 
 The sandbox test script uses a stub `podman` and starts no container. After a change to the wrapper, also run the self-test, which does start containers. Substitute any trusted image that is already local:
 
 ```sh
 SANDBOX_IMAGE='docker.io/library/busybox:1.36' skills/run-untrusted/scripts/sandbox-selftest.sh
+```
+
+After a change to a description or to what a part is for, run the eval case that covers it. Each run is a full Claude session on the user's own plan, so run one case, not the suite, unless asked:
+
+```sh
+claude plugin eval . --case <name> --runs 1
 ```
 
 ## Sandbox work
@@ -60,5 +85,5 @@ SANDBOX_IMAGE='docker.io/library/busybox:1.36' skills/run-untrusted/scripts/sand
 
 ## README and version
 
-- Every agent and skill has a row in `README.md`. Add, rename, or remove the row in the same change.
-- `version` in `.claude-plugin/plugin.json` pins what installed users get, so a change they should receive needs a bump: minor for a new or behavior-changing agent or skill, patch for wording fixes.
+- Every seat and playbook has exactly one linked row in `README.md`. Add, rename or remove the row in the same change, and keep the department table in step.
+- `version` in `.claude-plugin/plugin.json` pins what installed users get, so a change they should receive needs a bump: minor for a new, removed or behavior-changing seat or playbook, patch for wording fixes.

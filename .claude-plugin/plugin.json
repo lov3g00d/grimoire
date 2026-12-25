@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "grimoire",
   "displayName": "Claude Grimoire",
-  "version": "0.3.0",
-  "description": "A personal grimoire of Claude Code subagents and skills - recipes for summoning specialized helpers.",
+  "version": "0.4.0",
+  "description": "An engineering department for Claude Code - seats, playbooks and one protocol for running a one-person software factory.",
   "author": {
     "name": "lov3g00d",
     "email": "zamkovoy99@gmail.com",
@@ -11,5 +11,5 @@
   },
   "repository": "https://github.com/lov3g00d/grimoire",
   "license": "MIT",
-  "keywords": ["claude-code", "subagents", "skills", "jarvis"]
+  "keywords": ["claude-code", "subagents", "skills", "software-factory", "acceptance-tests", "sdlc"]
 }
