@@ -1,6 +1,6 @@
 ---
 name: jira-task
-description: Draft a well-formed Jira issue in a consistent, best-practice structure and, once the user approves it, create it. Use when the user wants to create a Jira ticket, task, story, or bug, turn a discussion or a bug into an issue, or file work in Jira. Produces a lean, scannable ticket (problem, work, acceptance criteria), checks for duplicates, creates it through the Atlassian MCP after the user confirms, and reads it back. Not for editing or transitioning existing issues, or for bulk creation.
+description: Use when the user wants to create a Jira ticket, task, story or bug, turn a discussion or a bug into an issue, or file work in Jira. Writes one lean ticket (problem, work, acceptance criteria) and creates it only after the user confirms. Not for editing or transitioning existing issues, or for bulk creation.
 ---
 
 # Jira task

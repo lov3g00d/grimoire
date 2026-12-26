@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(~/kits/**)",
+      "Read(~/.claude/projects/*-kits/**)",
+      "Agent(karnak)",
+      "Agent(grimoire:karnak)",
+      "Skill(acceptance-kit)",
+      "Skill(evaluate)",
+      "Skill(grimoire:acceptance-kit)",
+      "Skill(grimoire:evaluate)",
+      "mcp__ccd_*"
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "agent": "karnak",
+  "autoMemoryEnabled": false,
+  "crossSessionInbound": "refuse",
+  "permissions": {
+    "deny": ["Agent", "mcp__*"]
+  }
+}
