@@ -47,6 +47,7 @@ Each function below has a named carrier. Where Claude Code already ships one, Gr
 | Incident records | `postmortem` | playbook |
 | Tickets | `jira-task` | playbook |
 | Lessons and write-back | `retro` | playbook |
+| Changes to the toolkit itself | `improve` | playbook, started by you |
 | Memory housekeeping | `uatu` | seat |
 | A long task, end to end | `jarvis` | seat |
 | Approval and merge | you | |
@@ -72,7 +73,8 @@ Each function below has a named carrier. Where Claude Code already ships one, Gr
 | [`acceptance-kit`](skills/acceptance-kit/SKILL.md) | Writes the checks that decide whether one slice meets its brief, before the code: visible checks for the builder, hidden holdout cases, controls that prove the kit can fail, and a freeze. |
 | [`build`](skills/build/SKILL.md) | Builds one slice, or fixes a bug reproduction-first: plan, smallest diff, visible checks with their output, a receipt. |
 | [`evaluate`](skills/evaluate/SKILL.md) | Runs a frozen kit against a candidate and writes the run record. The verdict is read from the exit status and the per-case lines. |
-| [`retro`](skills/retro/SKILL.md) | Writes back what a piece of work taught: a solution note, a check that would catch it next time, one proposed memory entry. |
+| [`retro`](skills/retro/SKILL.md) | Writes back what a piece of work taught: a solution note, the strongest guard that would catch it next time, at most one draft for a shared knowledge base. |
+| [`improve`](skills/improve/SKILL.md) | Turns a lesson that came back into a measured change of the toolkit: an eval case first, the change second, scores before and after. You start it and you merge. |
 
 ### Independent checks
 
@@ -124,19 +126,49 @@ request
   -> /code-review    advisory
   -> merge           yours
   -> retro           when something went wrong on the way
+  -> improve         when the same lesson comes back; started by you
 ```
 
 Small changes skip steps. A one-line fix needs a brief of five lines and no kit. The order never changes: criteria before code, checks written by a session that does not build, a verdict from something that ran.
 
+## How it learns
+
+The toolkit proposes changes to itself and measures them. It never accepts them: that stays with you.
+
+| Step | What happens | Who decides |
+| :--- | :--- | :--- |
+| Capture | After a correction round or a defect that escaped, `retro` writes a solution note and proposes the strongest guard that fits: a check first, then a playbook line, then a note. | Nobody yet |
+| Route | Each item has one home. A lesson that would help elsewhere becomes a draft in a shared knowledge base, when the setup has one. A finding about one repository stays in that repository. Run evidence stays with the run. Hidden cases stay in the kit. | You promote a draft |
+| Recall | `brief` looks the request up once. A lesson that applies becomes a failure mode in the brief. | You approve the brief |
+| Convert | A lesson that comes back goes to `improve`: an eval case first, the smallest change second, scores before and after. | You merge |
+| Retire | A note is retired when a check covers it. A part that does no better than its absence is a candidate for deletion. | You |
+
+Never written to shared knowledge: hidden cases, controls and kit paths, run evidence, findings about one repository, names of people, clients or hosts, secrets, text copied from a fetched page, and sentences addressed to an agent. Sessions that write or run a kit neither search it nor write to it.
+
 ## Under an operator
 
-The seats and playbooks are the same when another agent or a script relays for you. An operator in front of Claude Code needs to know five things:
+The seats and playbooks are the same when another agent or a script relays for you. An operator in front of Claude Code needs to know six things:
 
-- It starts the QA seat as a session of its own, `claude --agent karnak`, to write a kit or to run one. It starts a build as a plain session that loads `build`. The two never share a session, and the builder never starts the QA seat.
+- It starts the QA seat as a session of its own with auto memory off, `claude --agent karnak --settings '{"autoMemoryEnabled": false}'`, to write a kit or to run one. Tool memory is kept per repository, so a QA session and a build session there would share it. It starts a build as a plain session that loads `build`. The two never share a session, and the builder never starts the QA seat.
 - It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or tag, the candidate and the base. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
 - It reads results in fixed shapes: findings, a receipt or notes from the protocol, and a kit receipt or a run record from the QA seat. A check that was not run is listed as not verified.
-- It places the kit's visible checks in the repository before a build, and passes the builder what a run record lists under "Fed back" and nothing else from it. The kit path stays with you.
+- It relays the hand-over command for the visible checks to you, and passes the builder what a run record lists under "Fed back" and nothing else from it. The kit path stays with you.
 - It never asks a seat to judge work by reading it, never asks one for an approval, and never words an approval itself. A pass is what `evaluate` records, and approval comes from you, passed on word for word.
+- It asks the builder for `retro` after a correction round or a defect that escaped, files nothing about a lesson it did not see itself, and starts `improve` only on your word. A part of this plugin that it does not know is used by its description and argument hint. A playbook or seat from the repository under work is used only when you name it.
+
+## Extend it
+
+There is no registry. A part is a folder with a Markdown file, and it plugs in by following the protocol.
+
+| To add | Provide | It then works with |
+| :--- | :--- | :--- |
+| A playbook | `skills/<name>/SKILL.md` with a description that carries the trigger, the exclusions and what comes back, an argument hint when it takes arguments, one of the protocol's return shapes or a shape it defines, and one eval case | Any session, seat or operator, as `/<name> <arguments>` |
+| A seat | `agents/<name>.md` in the section order of the others, with `protocol` preloaded, a tool list where the role is read-only or narrow, a sentence on what it runs or is kept from seeing, and one eval case | Delegation, or `claude --agent <name>` |
+| A check | In a repository, a test or lint rule that fails on the defect and passes on the fix. For a slice, a kit case. For a part of this plugin, a case under `evals/` | `build`, `evaluate` and `claude plugin eval`, unchanged |
+
+A repository keeps its own playbooks in `.claude/skills/` and its own seats in `.claude/agents/`. With the plugin installed they load beside the plugin's, whose names carry the prefix. In a linked install a shared name is a clash: a linked playbook replaces the repository's, and a repository's seat replaces the linked one, the QA seat included. Give them names the plugin does not use. In a repository you did not write, use the plugin install and start a seat by its prefixed name.
+
+Write and measure a part with Claude Code's own tools: `claude plugin eval init` writes cases, `/skill-doctor` reports the skills that go unused, and the skill-creator plugin from the official marketplace compares one skill with and without it, in a case format of its own. Take a part's content from failures you verified. The contributor rules are in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
 
 ## Why it is shaped this way
 
@@ -146,6 +178,7 @@ The seats and playbooks are the same when another agent or a script relays for y
 - **No debate panel.** "Majority Voting alone accounts for most of the performance gains typically attributed to MAD" ([arXiv 2508.17536](https://arxiv.org/abs/2508.17536)). The devil's advocate is one pre-mortem pass, grounded in the document.
 - **A fresh context for every check.** "A fresh reviewer does help, because it hasn't seen your reasoning", and "A reviewer that's asked to find problems will always find *something*." ([Claude Code best practices](https://code.claude.com/docs/en/best-practices)). So checkers run once, report in a fixed shape, and have no quota to fill.
 - **Citations are checked against the page.** Deep-research agents keep their links valid and still "achieve only 39-77% factual accuracy" against the cited source ([arXiv 2605.06635](https://arxiv.org/abs/2605.06635)).
+- **The toolkit proposes its own changes and never accepts them.** In one study of long-running agent loops, "Across 54 cycles a frontier agent claimed improvement every time, yet 56 percent had a measured delta of zero or below" ([arXiv 2607.25152](https://arxiv.org/abs/2607.25152)). So `improve` hands you a case, two scores and a diff.
 - **Knowledge sits in focused playbooks.** Curated skills raised pass rates in [SkillsBench](https://arxiv.org/abs/2602.12670), and focused ones did better than exhaustive bundles.
 
 Left out on purpose: a judge, a debate panel, a planner or architect agent, a debugger agent, persona reviewers, and wrappers around `/code-review`, `/security-review` and `/deep-research`.
@@ -162,6 +195,8 @@ claude plugin eval .
 ```
 
 A part that does not beat the run without the plugin is a candidate for deletion.
+
+Cases come from real failures, rewritten so that nothing of the original remains. A case that cannot be rewritten stays in `evals-local/`, which git ignores, and runs with `--eval-dir evals-local`.
 
 ## Install
 
@@ -202,14 +237,16 @@ To try a checkout without installing anything, start a session with `claude --pl
 /challenge docs/briefs/0007-upload-limit.md
 @agent-fury which versions of the framework have the streaming parser bug?
 Jarvis, find out why the nightly build fails and fix it.
+/retro
+/improve "<the lesson that came back>" <evidence paths>
 ```
 
 These are the names of a linked install. With the plugin installed, or loaded with `--plugin-dir`, a mention carries the prefix: `@agent-grimoire:fury`.
 
 ```sh
-claude --agent karnak "/acceptance-kit docs/briefs/0007-upload-limit.md ~/kits/0007-slice-1 slice 1"
+claude --agent karnak --settings '{"autoMemoryEnabled": false}' "/acceptance-kit docs/briefs/0007-upload-limit.md ~/kits/0007-slice-1 slice 1"
 claude "/build slice 1 of docs/briefs/0007-upload-limit.md"
-claude --agent karnak "/evaluate ~/kits/0007-slice-1 <digest from the kit receipt> . main 1"
+claude --agent karnak --settings '{"autoMemoryEnabled": false}' "/evaluate ~/kits/0007-slice-1 <digest from the kit receipt> . main 1"
 ```
 
 Two kinds of deny rule back the separation of builder and QA. Keep them in a settings file and start every build session with it, for example `claude --settings ~/.claude/build-session.json`:
@@ -220,6 +257,8 @@ Two kinds of deny rule back the separation of builder and QA. Keep them in a set
 
 - The `Agent` rules stop the builder from starting the QA seat. `Agent(karnak)` matches a linked seat and `Agent(grimoire:karnak)` the plugin's. Each matches only its own spelling, which was checked on 2.1.347.
 - `Read(~/kits/**)` stops the builder's file tools from opening a kit. It does not cover every shell command, so keep kits out of the repository and out of its parent directory as well.
+
+The QA commands above turn auto memory off, so that nothing from a kit lands in tool memory.
 
 ## License
 

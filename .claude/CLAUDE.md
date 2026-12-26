@@ -8,6 +8,7 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 - `skills/<name>/SKILL.md`: one playbook per directory, with detail in `references/` and executables in `scripts/`.
 - `skills/protocol/SKILL.md`: the shared protocol. Every seat lists it under `skills`.
 - `evals/<case>/`: cases for `claude plugin eval`. `evals/results/` is ignored by git.
+- `evals-local/`: cases that cannot be made public. Ignored by git, run with `--eval-dir evals-local`.
 - `skills/run-untrusted/tests/`: stub tests for the sandbox wrapper.
 - `tests/check-catalog.sh`: checks that `README.md`, `agents/` and `skills/` agree.
 - `tests/check-skills.sh`: checks every `SKILL.md` for a matching `name`, a `description` inside the format limit, and local links that resolve. It does not check the tighter budget set below and does not read `agents/`. `tests/test-check-skills.sh` holds its tests.
@@ -24,6 +25,8 @@ A role that only adds an opinion does not get a file. Before adding a seat, name
 
 Do not wrap what Claude Code already ships: code review, security review, deep research, planning, verification.
 
+A change to what a part does comes with an eval case that fails before it and the scores before and after it, or with a stated reason and the date by which a case will measure it.
+
 ## Seats
 
 A seat file opens with a paragraph that says what it takes in and hands back, then has `## Brief`, `## Method`, `## Rules` and `## Return`, in that order. A seat that can also run as the session adds a second opening paragraph that names the playbooks to load. Three seats differ and stay as they are: `loki` has `## Authorization gate` and `uatu` has `## Scope` where the others have `## Brief`, and `jarvis` keeps `## Course correction` between `## Method` and `## Rules`.
@@ -35,6 +38,7 @@ A seat file opens with a paragraph that says what it takes in and hands back, th
 - `skills` preload works only when a seat is delegated to. A seat started with `claude --agent` gets nothing preloaded and its body replaces the default system prompt, so such a seat says in its body which playbooks to load first. `hooks`, `permissionMode`, `mcpServers` and `initialPrompt` are ignored for plugin agents, so do not rely on them.
 - The description says what the seat is for, when to use it, when not to, and what it returns. Keep it under 500 characters; every session pays for it.
 - Security seats get safety tightening only.
+- A seat sets no `memory` field. What a seat learns goes through `retro`.
 
 ## Playbooks
 
@@ -46,9 +50,13 @@ A seat file opens with a paragraph that says what it takes in and hands back, th
 - Do not set `agent:` on a forked playbook to one of this plugin's seats. The name does not resolve the same way in a plugin install and a symlink install.
 - A playbook that writes to an external system drafts first, asks for approval, writes once and reads back.
 - The approval boundary is in the protocol. Link to it; do not restate it.
+- Capture is `retro`'s. A playbook that recalls links to the protocol's shared knowledge section. Write "a shared knowledge base, when the setup has one" and name no store, tool or path.
+- A playbook that only the user starts sets `disable-model-invocation: true`. A seat cannot preload such a playbook.
 - Name standards without version numbers or years in these files. What a playbook writes for the user names the edition it checked.
 
 ## Validation
+
+Where this checkout is linked into a live Claude Code setup, edit in a separate worktree. An edit in the linked checkout is in force before anyone merged it.
 
 Run after any change:
 
@@ -70,11 +78,13 @@ The sandbox test script uses a stub `podman` and starts no container. After a ch
 SANDBOX_IMAGE='docker.io/library/busybox:1.36' skills/run-untrusted/scripts/sandbox-selftest.sh
 ```
 
-After a change to a description or to what a part is for, run the eval case that covers it. Each run is a full Claude session on the user's own plan, so run one case, not the suite, unless asked:
+After a change to a description or to what a part is for, run the eval case that covers it. Each run is a full Claude session on the user's own plan, so run one case, not the suite, unless asked. One run shows that the case loads and its graders behave:
 
 ```sh
 claude plugin eval . --case <name> --runs 1
 ```
+
+The scores that back a change come from three runs before it and three after it.
 
 ## Sandbox work
 

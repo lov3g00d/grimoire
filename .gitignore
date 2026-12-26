@@ -2,3 +2,4 @@
 *.swp
 *.swo
 evals/results/
+evals-local/

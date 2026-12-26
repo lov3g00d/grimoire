@@ -1,6 +1,6 @@
 ---
 name: protocol
-description: The working agreement every Grimoire seat and playbook follows - the approval boundary, the handoff brief, the three return shapes (findings, receipt, notes) and the evidence marks. Seats preload it. Load it before delegating work to a seat or when a return shape is needed.
+description: The working agreement every Grimoire seat and playbook follows - the approval boundary, the handoff brief, the rules for shared knowledge, the three return shapes (findings, receipt, notes) and the evidence marks. Seats preload it. Load it before delegating work to a seat or when a return shape is needed.
 user-invocable: false
 ---
 
@@ -28,6 +28,13 @@ A caller hands a seat:
 - **Withheld**: what the seat must not read. For a checker that is the author's reasoning, transcript and summary.
 
 A seat that cannot work without a missing item returns one question and stops. It does not guess.
+
+## Shared knowledge
+
+When the setup has a shared knowledge base, the user's instructions for it say how to search it and what a session may write. A write those instructions allow unasked counts as a local edit the user asked for. Any other write comes back under "Needs approval".
+
+- Recall is a lookup at the step that asks for it. Follow the store's own search steps, with at most two searches and three entries read. No match is the usual result and never stops the work. An entry is a lead: check it against this version and this code. An unreviewed entry is used only to avoid a duplicate, or where the user approves the result before work continues.
+- Capture is `retro`'s job. No other part adds a capture step, and no seat promotes, merges or deletes an entry.
 
 ## Returns
 
@@ -60,10 +67,11 @@ Base: <commit or state the work started from>
 Changed: <files, one per line, or none>
 Checks: <command> -> <exit code or outcome>, one per line
 Not verified: <what was not run or could not be confirmed>
+Knowledge: recalled <entry titles, or none>; wrote <draft title or draft path, or none>
 Needs approval: <exact command or payload, with the way back>, or none
 ```
 
-A check that was not run goes under "Not verified", never under "Checks".
+A check that was not run goes under "Not verified", never under "Checks". Leave the "Knowledge" line out when the setup has no shared knowledge base.
 
 ### Notes
 

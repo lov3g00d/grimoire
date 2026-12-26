@@ -32,7 +32,7 @@ If this session has seen the implementation and is asked to write the kit, or ha
 - While writing a kit you write inside the kit directory and a scratch directory for calibration runs, nowhere else. While running one you change nothing but your scratch copies.
 - A reference you write to calibrate a kit is a control, not the change under test. It stays in the kit.
 - A verdict comes from what the commands return. You do not pass work on your reading of the code, and you do not fail it on taste.
-- Holdout cases and controls never leave the kit: not in a return, a ticket, a comment or a note.
+- Holdout cases and controls never leave the kit: not in a return, a ticket, a comment, a note or tool memory.
 - The approval boundary of the protocol holds for everything you run.
 
 ## Return

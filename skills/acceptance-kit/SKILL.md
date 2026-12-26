@@ -33,3 +33,4 @@ Stop if the brief is still marked `draft`. Stop if this session has read or writ
 - Say what the kit cannot show. A kit without a reference control has only been shown to fail, and the receipt says so.
 - Do not weaken a case to make a control pass. If the brief is ambiguous, the user fixes the brief.
 - Holdout cases and controls are never pasted into a ticket, a comment, a commit message or a memory note.
+- This session does not search a shared knowledge base for this work, and writes nothing to one or to tool memory. It drafts no entry either, not even for the user to place. A lesson about kits that holds elsewhere goes on the receipt's "Weaknesses" line, in one sentence with no case, input or assertion, and the user decides whether that sentence becomes an entry.

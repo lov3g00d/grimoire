@@ -37,6 +37,7 @@ Only the "Fed back" line of the run record is for the builder. The rest, the kit
 - Two correction rounds at most for one piece of work, so three runs in all. The caller says which run this is and the record repeats it. After the third the user decides.
 - A blocked run is not a correction round. Fix the environment or the kit, then run again.
 - A pass is evidence, not approval. The merge stays with the user.
+- This session does not search a shared knowledge base for this work, and writes nothing to one or to tool memory. It drafts no entry either, not even for the user to place. What the run showed about the kit goes under "Not verified", in one sentence with no case name, input or assertion, and the user decides whether that sentence becomes an entry. Asked to record a hidden case outside the kit, say why not and write nothing.
 
 ## Run record
 

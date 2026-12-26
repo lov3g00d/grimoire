@@ -12,7 +12,7 @@ Compose the brief from the sections below, in this order. Drop a section that wo
 
 **Goal** (always, one or two sentences) - the outcome and who or what it is for.
 
-**Context** (when it is not obvious) - the facts a builder needs and cannot see in the code: a link to the issue, the decision record, the incident. Links, not copies.
+**Context** (when it is not obvious) - the facts a builder needs and cannot see in the code: a link to the issue, the decision record, the incident. Links, not copies. A lesson from a shared knowledge base that shaped a failure mode is named here by its title, marked `unreviewed` when nobody had reviewed the entry.
 
 **In scope / Out of scope** (always) - two short lists. Name the paths or components a change may touch. Name what stays untouched even though it is nearby.
 
