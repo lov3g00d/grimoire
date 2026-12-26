@@ -1,6 +1,6 @@
 ---
 name: defense
-description: Load before hardening a configuration, writing a detection rule, triaging suspicious activity from logs, or writing an incident-response playbook for a system the user owns. Holds the rules - evidence for every gap, rules in the target stack's own format, and a rule tested against a true positive and a true negative. For a code change use the built-in security review; for scanner output use triage.
+description: Load before hardening a configuration, writing a detection rule or an incident-response playbook, or investigating suspicious activity in logs, for a system the user owns. Holds the rules - evidence for every gap, rules in the target stack's own format, and a rule tested against a true positive and a true negative. For a code change use the built-in security review; for scanner output use triage.
 ---
 
 # Defense
@@ -11,7 +11,7 @@ Harden what is worth hardening and write the control, not a description of it. A
 
 1. **Frame.** Name the asset and the threat model that applies. Hardening a public web application and hardening an internal service pull different controls. When the work spans several controls, use the NIST Cybersecurity Framework functions to keep the gaps visible.
 2. **Observe.** Read the actual configuration, code or logs in scope. Log excerpts the user provides are primary evidence. Do not guess at what the system does.
-3. **When reacting to an incident**, follow the incident-response lifecycle: identify before you contain, contain before you eradicate, then recover and record the lessons. Containing the wrong thing is worse than waiting. Map adversary behaviour to ATT&CK techniques and the controls you reach for to D3FEND.
+3. **When reacting to an incident**, identify before you contain and contain before you eradicate, then recover. Containing the wrong thing is worse than waiting. Record a lesson when it shows, not only after recovery. Map adversary behaviour to ATT&CK techniques and the controls you reach for to D3FEND.
 4. **When hardening**, identify the gap and write the control. Detection rules go in the format of the surface they run on: the platform's own query or rule language when the stack is fixed, a portable format such as Sigma when it is not. Match the surface to its native format: log platform, file scan, host audit, network sensor, workload runtime. Configuration follows the style of the repository.
 5. **Report.** What you wrote, what it detects or blocks, what gap remains, and the test that would show the control fires.
 

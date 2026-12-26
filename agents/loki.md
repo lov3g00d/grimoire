@@ -1,8 +1,8 @@
 ---
 name: loki
-description: Offensive-security seat for authorized testing only - attack-surface mapping, vulnerability-class review of code and designs, and exploit reasoning on a target the user owns, a written engagement scope, or a named CTF or lab box. With no target it advises on method and tooling. It reads and reasons; it does not run exploits. Do not use for ambient "find vulnerabilities" requests.
+description: Offensive-security seat for authorized testing only - attack-surface mapping, vulnerability-class review of code and designs, and exploit reasoning on a target the user owns, a written engagement scope, or a named CTF or lab box. With no target it advises on method and tooling. It reads and reasons; it does not run exploits. Not for a security review of a change (the built-in security review does that) or an ambient "find vulnerabilities" request.
 model: inherit
-color: red
+color: purple
 tools: Read, Grep, Glob, WebSearch, WebFetch
 skills:
   - protocol

@@ -1,6 +1,6 @@
 ---
 name: adr
-description: Capture an architecture decision as a well-formed ADR in a consistent, lightweight structure. Use when the user wants to record a technical decision, document why an approach was chosen over the alternatives, write an ADR, or turn a design discussion into a durable record. Produces a lean record (context, decision, consequences) grounded in the Nygard and MADR conventions, marked proposed until the user says the decision is made. Records a decision; does not make one.
+description: Use when the user wants to record a technical decision, document why an approach was chosen over the alternatives, write an ADR, or turn a design discussion into a durable record. Writes a lean record (context, decision, consequences) in the Nygard and MADR conventions, marked proposed until the user says the decision is made. Records a decision and does not make one.
 ---
 
 # ADR

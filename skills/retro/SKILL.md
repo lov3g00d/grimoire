@@ -1,6 +1,6 @@
 ---
 name: retro
-description: Write back what a piece of work taught - the problem, its cause and the fix as a short solution note, the strongest guard that would catch it next time, and at most one draft for a shared knowledge base. Use after a correction round, a failed gate, a defect that escaped, or a task that took a wrong turn before it went right. Not for incidents in production (use postmortem).
+description: Use after a correction round, a failed gate, a defect that escaped, or a task that took a wrong turn before it went right. Writes back what the work taught - a short solution note, the strongest guard that would catch it next time, and at most one draft for a shared knowledge base. For an incident in production use postmortem.
 ---
 
 # Retro

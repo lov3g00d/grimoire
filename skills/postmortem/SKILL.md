@@ -1,6 +1,6 @@
 ---
 name: postmortem
-description: Write a blameless incident postmortem in a consistent, learning-focused structure. Use when the user wants to document an incident or outage, run a post-incident review, capture a root-cause writeup, or turn an incident timeline into a durable record. Produces a lean, blameless record (impact, timeline, contributing factors, action items) grounded in the Google SRE and PagerDuty conventions. For an incident still in progress it produces only a draft marked open, with no settled conclusions.
+description: Use when the user wants to document an incident or outage, run a post-incident review, write up a root cause, or turn an incident timeline into a durable record. Writes a lean, blameless postmortem (impact, timeline, contributing factors, action items) in the Google SRE and PagerDuty conventions. For an incident still in progress it writes only a draft marked open, with no settled conclusions.
 ---
 
 # Postmortem

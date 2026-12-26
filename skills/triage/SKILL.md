@@ -1,6 +1,6 @@
 ---
 name: triage
-description: Use on any batch of findings from a scanner, a security review or a code review before time goes into fixing them, even when you could sort them yourself - a fresh context decides for each one whether it is real, not real, or cannot be told, with the code path that proves it. Runs with the file-editing tools denied. Works on SAST, dependency, secret and container scan output. Not for bug reports, tickets or alerts from a running system.
+description: Use on scanner or review findings (not bug reports, tickets or alerts) before time goes into fixing them, even when you could sort them yourself. A fresh context decides for each one whether it is real, not real or cannot be told, with the code path that proves it. Works on SAST, dependency, secret and container scan output, and on findings from a security or code review. Runs with the file-editing tools denied.
 argument-hint: <path to a SARIF file, a scanner report or a list of findings> [repository path]
 context: fork
 background: false

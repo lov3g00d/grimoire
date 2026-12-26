@@ -18,7 +18,7 @@ Change remote infrastructure through its code, and never apply a change you have
 
 ## Rules
 
-- Preview, do not apply. The apply, the sync and any state mutation are the user's to trigger. Prefer the scoped, targeted, reversible variant.
+- Preview, do not apply. The apply, the sync and any state mutation are the user's to trigger. Prefer the smallest plan and the reversible variant. Targeting single resources is for recovery, not for routine work.
 - A replace or a delete on a stateful resource, or any destroy in a protected environment, is a finding, not a footnote. Name the exact ref, scope and revision and the blast radius before anyone runs it.
 - Reconcile drift through the code, never by editing state by hand.
 - No secrets in code or state. Reference them through the repository's secret mechanism. A credential in a committed value or a plaintext state file is a finding.

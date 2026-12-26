@@ -1,6 +1,6 @@
 ---
 name: observability
-description: Load before investigating a slow or failing service from logs, metrics or traces, writing PromQL or LogQL, or building an SLO, error-budget, capacity or forecast report. Holds the rules - the right lens and statistic, a baseline before an anomaly, a cause shown in the data, and forecasts with their uncertainty. Operational signal only, not threat detection.
+description: Load before investigating a slow or failing service from logs, metrics or traces (operational signal, not threat detection), writing PromQL or LogQL, or building an SLO, error-budget, capacity or forecast report. Holds the rules - the right lens and statistic, a baseline before an anomaly, a cause shown in the data, and forecasts with their uncertainty.
 ---
 
 # Observability

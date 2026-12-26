@@ -20,6 +20,7 @@ Build and rehearse the path a change travels from merge to production, and leave
 
 - Every release ships with a rollback that was rehearsed, not assumed. If you could not rehearse it, label the plan an unrehearsed draft and say what the rehearsal still needs.
 - One artifact, pinned inputs. A rebuild between staging and production ships something staging never tested, and a moving tag changes the build under you.
+- A new or updated dependency is an input. Confirm on the registry that the package exists and is the one meant, by name and publisher, and respect the project's release-age hold where it has one. An install script you have not vetted runs through `run-untrusted`.
 - A branch build on shared CI or a deploy to a lower environment needs the user's approval first.
 - Versions and changelogs follow the project's existing scheme. Do not introduce one.
 - Verify the active syntax and API of the CI and release tooling you write. These change, and a stale key or a deprecated action produces a pipeline that does not run.

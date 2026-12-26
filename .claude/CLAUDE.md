@@ -8,7 +8,7 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 - `skills/<name>/SKILL.md`: one playbook per directory, with detail in `references/` and executables in `scripts/`.
 - `skills/protocol/SKILL.md`: the shared protocol. Every seat lists it under `skills`.
 - `evals/<case>/`: cases for `claude plugin eval`. `evals/results/` is ignored by git.
-- `evals-local/`: cases that cannot be made public. Ignored by git, run with `--eval-dir evals-local`.
+- `evals-local/`: cases that cannot be made public. Ignored by git, run with `--eval-dir evals-local --no-publish`.
 - `skills/run-untrusted/tests/`: stub tests for the sandbox wrapper.
 - `tests/check-catalog.sh`: checks that `README.md`, `agents/` and `skills/` agree.
 - `tests/check-skills.sh`: checks every `SKILL.md` for a matching `name`, a `description` inside the format limit, and local links that resolve. It does not check the tighter budget set below and does not read `agents/`. `tests/test-check-skills.sh` holds its tests.
@@ -20,6 +20,8 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 ## Seat, playbook or protocol
 
 Knowledge goes in a playbook. A seat is added only when a role needs its own context or its own tool boundary. A rule every part follows goes in the protocol, once.
+
+The toolkit is generic. A part says what it does, what it takes and what it hands back. It names no operator, board, pane manager or store, and it runs no sequence of other parts: the order belongs to whoever operates the toolkit, a person or an agent. Wiring that only one setup needs stays in that setup.
 
 A role that only adds an opinion does not get a file. Before adding a seat, name what it executes or what it is kept from seeing, and add an eval case that can show it helps.
 
@@ -36,13 +38,13 @@ A seat file opens with a paragraph that says what it takes in and hands back, th
 - Every seat preloads `protocol` through `skills`, and returns one of its three shapes or a shape its own playbook defines.
 - A `tools` allowlist where the role is read-only or narrow by design. A seat that must load a playbook while running as the session lists `Skill`. List `Glob` and `Grep` only on a seat without `Bash`: on macOS and Linux they resolve only then, and otherwise search runs through the shell.
 - `skills` preload works only when a seat is delegated to. A seat started with `claude --agent` gets nothing preloaded and its body replaces the default system prompt, so such a seat says in its body which playbooks to load first. `hooks`, `permissionMode`, `mcpServers` and `initialPrompt` are ignored for plugin agents, so do not rely on them.
-- The description says what the seat is for, when to use it, when not to, and what it returns. Keep it under 500 characters; every session pays for it.
+- The description says what the seat is for, when to use it, when not to, and what it returns. It names no command, flag or product, since it is read on every surface. Keep it under 500 characters; every session pays for it.
 - Security seats get safety tightening only.
 - A seat sets no `memory` field. What a seat learns goes through `retro`.
 
 ## Playbooks
 
-- `name` matches the directory. The description carries the trigger and the exclusions and stays under 500 characters.
+- `name` matches the directory. The description opens with the trigger, and with the session condition where the playbook has one: a crowded skill listing shows about 80 characters of it. It carries the exclusions, lists no steps and stays under 500 characters.
 - Frontmatter is strict YAML. A value with a colon followed by a space needs quotes or other wording: Claude Code repairs such a block quietly, and other parsers drop every field.
 - Sections: a short purpose, `## Steps` or `## Method`, `## Rules`, and the output shape or a template in `references/`.
 - Keep `SKILL.md` lean and move detail to `references/`, linked by relative path.
@@ -84,7 +86,7 @@ After a change to a description or to what a part is for, run the eval case that
 claude plugin eval . --case <name> --runs 1
 ```
 
-The scores that back a change come from three runs before it and three after it.
+The scores that back a change come from three runs before it and three after it. A run started from a shell can upload its report to the user's claude.ai account as a private page unless `--no-publish` is passed. A case with a `case.yaml` seeds its workspace from a script. Without `--scaffold` the script is skipped and the case runs in an empty workspace, so pass the flag.
 
 ## Sandbox work
 
@@ -97,3 +99,5 @@ The scores that back a change come from three runs before it and three after it.
 
 - Every seat and playbook has exactly one linked row in `README.md`. Add, rename or remove the row in the same change, and keep the department table in step.
 - `version` in `.claude-plugin/plugin.json` pins what installed users get, so a change they should receive needs a bump: minor for a new, removed or behavior-changing seat or playbook, patch for wording fixes.
+- A plugin install elsewhere gets what the default branch holds. A release is the bump, the merge to the default branch and a tag, in that order.
+- The two settings files under `skills/acceptance-kit/references/` and `skills/build/references/` are optional and explained in `skills/acceptance-kit/references/separation.md`. Change a rule in the file, not in the prose.

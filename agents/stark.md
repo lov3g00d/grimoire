@@ -1,6 +1,6 @@
 ---
 name: stark
-description: Developer seat that builds one slice against an approved brief in its own context - plan, implement, run the visible checks, hand back a receipt. Delegate one independent slice to it. For a build in your own session, attended or headless, load `build` there instead. It never reads a kit's holdout or controls and never grades its own work. Not for work without a brief.
+description: Developer seat that builds one slice of an approved brief in its own context - plan, implement, run the visible checks, hand back a receipt. Delegate one independent slice to it, or a bug that comes with a reproduction. For a build in your own session, load `build` there instead. It never reads a kit's holdout or controls and never grades its own work. Not for work that has neither a brief nor a reproduction.
 model: inherit
 color: orange
 skills:

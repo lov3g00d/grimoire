@@ -1,6 +1,6 @@
 ---
 name: source-check
-description: Fact-check a finished document against its own sources - every link resolves, every quotation appears in the page it cites, every cited claim is supported by that page. Runs in a fresh context and returns a table with the raw line behind each verdict. Use before relying on or publishing a research report, a design note or any text with citations, especially one an agent wrote.
+description: Use before relying on or publishing a research report, a design note or any text with citations, especially one an agent wrote. Fact-checks the finished document against its own sources in a fresh context - every link resolves, every quotation is in the page it cites, every cited claim is supported - and returns a table with the raw line behind each verdict.
 argument-hint: <path to the document>
 context: fork
 background: false

@@ -20,7 +20,7 @@ Compose the record from the sections below, in this order. Drop a section that w
 
 | # | Boundary | Threat | Asset at risk | Response | Where the control lives |
 | :- | :- | :- | :- | :- | :- |
-| 1 | <boundary number> | <what an attacker does and gains> | <data or capability> | mitigate, accept or transfer | <file or setting, or "planned"> |
+| 1 | <boundary number> | <what an attacker does and gains> | <data or capability> | eliminate, mitigate, accept or transfer | <file or setting, or "planned"> |
 
 **Accepted risks** (when any) - each with the reason and the words in which the user accepted it.
 

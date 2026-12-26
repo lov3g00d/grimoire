@@ -1,6 +1,6 @@
 # Grimoire
 
-An engineering department for [Claude Code](https://code.claude.com/docs/en/overview), built for one person who runs a software factory: a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow.
+An engineering toolkit for [Claude Code](https://code.claude.com/docs/en/overview): a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow. Each part works alone, in any repository and on any machine. Run in order by you or by an operator, the same parts make a software factory. The toolkit does not run that order itself.
 
 A role earns a file only when it changes results: by running something, by working in a separate context, or by holding a tool boundary. Roles that only add an opinion are left out, and [the reasons](#why-it-is-shaped-this-way) are cited.
 
@@ -8,9 +8,9 @@ A role earns a file only when it changes results: by running something, by worki
 
 | Part | What it is | When it exists |
 | :--- | :--- | :--- |
-| **Seat** (`agents/`) | A subagent with its own context, tool list and return shape. The QA seat also runs as a session of its own with `claude --agent`. | Only when a role needs its own context or its own tool boundary |
+| **Seat** (`agents/`) | A subagent with its own context, tool list and return shape. The QA seat also runs as a session of its own. | Only when a role needs its own context or its own tool boundary |
 | **Playbook** (`skills/`) | A procedure or a set of domain rules with a fixed output. Most load into the session that does the work. Checkers run in a fresh context with the file-editing tools denied. | For anything repeatable |
-| **Protocol** (`skills/protocol/`) | The approval boundary, the handoff brief, three return shapes and four evidence marks. Seats preload it when delegated to. `stark` and `karnak` load it first when they run as the session. | Once |
+| **Protocol** (`skills/protocol/`) | The approval boundary, the handoff brief, three return shapes and four evidence marks. Seats preload it when delegated to. `jarvis`, `stark` and `karnak` load it first when they run as the session. | Once |
 
 Knowledge lives in playbooks, so it travels to whoever does the work. A seat stays thin: what it takes in, the boundary it holds, what it hands back.
 
@@ -65,7 +65,7 @@ Each function below has a named carrier. Where Claude Code already ships one, Gr
 
 ## Playbooks
 
-### The factory line
+### Build and acceptance
 
 | Name | Role |
 | :--- | :--- |
@@ -116,15 +116,17 @@ Each runs in a fresh context that has not seen the conversation and returns find
 
 ## A change, start to finish
 
+Used together, the build and acceptance playbooks form a line. Each step starts when you or an operator names it.
+
 ```text
 request
   -> brief           you approve it
   -> challenge       optional, before anything is built on the plan
   -> acceptance-kit  one per slice, written by karnak in its own session, then frozen
   -> build           your session or a delegate, from the brief; the visible checks sit in the repository
+  -> /code-review    advisory; what you take from it becomes part of the candidate
   -> evaluate        karnak in a fresh session; verdict from what the kit's command returns
-  -> /code-review    advisory
-  -> merge           yours
+  -> merge           yours, of the candidate the run record names
   -> retro           when something went wrong on the way
   -> improve         when the same lesson comes back; started by you
 ```
@@ -147,10 +149,10 @@ Never written to shared knowledge: hidden cases, controls and kit paths, run evi
 
 ## Under an operator
 
-The seats and playbooks are the same when another agent or a script relays for you. An operator in front of Claude Code needs to know six things:
+The toolkit runs no sequence by itself. A software factory is what you get when an operator, another agent or a script, runs these parts in order, relays between the sessions and keeps the trail. The seats and playbooks stay the same. Such an operator needs to know six things:
 
-- It starts the QA seat as a session of its own with auto memory off, `claude --agent karnak --settings '{"autoMemoryEnabled": false}'`, to write a kit or to run one. Tool memory is kept per repository, so a QA session and a build session there would share it. It starts a build as a plain session that loads `build`. The two never share a session, and the builder never starts the QA seat.
-- It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or tag, the candidate and the base. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
+- It starts the QA seat as a session of its own outside the repository under test, to write a kit or to run one, and a build as a plain session in the repository that loads `build`. [Keeping the builder and the QA seat apart](skills/acceptance-kit/references/separation.md) has two settings files that make each folder what it is. The two never share a session, and the builder never starts the QA seat.
+- It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or commit id, the candidate and the base. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
 - It reads results in fixed shapes: findings, a receipt or notes from the protocol, and a kit receipt or a run record from the QA seat. A check that was not run is listed as not verified.
 - It relays the hand-over command for the visible checks to you, and passes the builder what a run record lists under "Fed back" and nothing else from it. The kit path stays with you.
 - It never asks a seat to judge work by reading it, never asks one for an approval, and never words an approval itself. A pass is what `evaluate` records, and approval comes from you, passed on word for word.
@@ -162,8 +164,8 @@ There is no registry. A part is a folder with a Markdown file, and it plugs in b
 
 | To add | Provide | It then works with |
 | :--- | :--- | :--- |
-| A playbook | `skills/<name>/SKILL.md` with a description that carries the trigger, the exclusions and what comes back, an argument hint when it takes arguments, one of the protocol's return shapes or a shape it defines, and one eval case | Any session, seat or operator, as `/<name> <arguments>` |
-| A seat | `agents/<name>.md` in the section order of the others, with `protocol` preloaded, a tool list where the role is read-only or narrow, a sentence on what it runs or is kept from seeing, and one eval case | Delegation, or `claude --agent <name>` |
+| A playbook | `skills/<name>/SKILL.md` with a description that opens with the trigger and carries the exclusions and what comes back, an argument hint when it takes arguments, one of the protocol's return shapes or a shape it defines, and one eval case | Any session, seat or operator, as `/<name> <arguments>` |
+| A seat | `agents/<name>.md` in the section order of the others, with `protocol` preloaded, a tool list where the role is read-only or narrow, a sentence on what it runs or is kept from seeing, and one eval case | Delegation, or a session that runs as the seat |
 | A check | In a repository, a test or lint rule that fails on the defect and passes on the fix. For a slice, a kit case. For a part of this plugin, a case under `evals/` | `build`, `evaluate` and `claude plugin eval`, unchanged |
 
 A repository keeps its own playbooks in `.claude/skills/` and its own seats in `.claude/agents/`. With the plugin installed they load beside the plugin's, whose names carry the prefix. In a linked install a shared name is a clash: a linked playbook replaces the repository's, and a repository's seat replaces the linked one, the QA seat included. Give them names the plugin does not use. In a repository you did not write, use the plugin install and start a seat by its prefixed name.
@@ -191,46 +193,62 @@ None of this is measured on your work yet. The claims above are about the shape,
 
 ```sh
 claude plugin eval . --case brief-from-request --runs 1
-claude plugin eval .
+claude plugin eval . --scaffold
 ```
 
 A part that does not beat the run without the plugin is a candidate for deletion.
 
-Cases come from real failures, rewritten so that nothing of the original remains. A case that cannot be rewritten stays in `evals-local/`, which git ignores, and runs with `--eval-dir evals-local`.
+Cases come from real failures, rewritten so that nothing of the original remains. A case that cannot be rewritten stays in `evals-local/`, which git ignores, and runs with `--eval-dir evals-local --no-publish`. Without that flag a run you start from a shell can upload its report to your claude.ai account as a private page. One case seeds a small repository with a script. Pass `--scaffold`, or that case runs in an empty workspace and fails.
 
 ## Install
 
-This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins-reference) and its own [marketplace](https://code.claude.com/docs/en/plugin-marketplaces).
+This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins/manifest-reference) and its own [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace). Install it one way per machine. A linked install beside a plugin or folder install loads every part twice, once under each name, and of a plugin and a folder install only one loads.
 
-Checked on Claude Code 2.1.347. The `disallowed-tools` field in a skill arrived in 2.1.152, so on an older version the checkers keep their tools. The eval suite needs 2.1.269 or later.
+Checked on Claude Code 2.1.347 in a terminal on Linux. The desktop app was not tried: it runs its own copy of Claude Code, `/status` shows the version, and before 2.1.349 a forked checker can come back there without its text. The `disallowed-tools` field in a skill arrived in 2.1.152, so on an older version the checkers keep their tools. The eval suite needs 2.1.269 or later.
+
+Git has to be installed. On Windows that is Git for Windows, which also brings the shell that the QA seat and the kit digest need. The desktop app loads no plugins in a WSL session.
 
 ### As a plugin
 
 1. Add the marketplace: `/plugin marketplace add lov3g00d/grimoire`
 2. Install the plugin: `/plugin install grimoire@grimoire`
 
-Plugin parts are scoped by the plugin name: `grimoire:jarvis`, `/grimoire:brief`.
+Plugin parts are scoped by the plugin name: `grimoire:jarvis`, `/grimoire:brief`. An install stays on its version until you update it with `claude plugin update grimoire@grimoire` or in the plugin manager. A new session loads the new copy.
+
+### As a folder
+
+Clone or unpack the repository as `~/.claude/skills/grimoire`. Claude Code loads a folder there that holds a plugin manifest as a plugin, in every session and with no install step, so this route needs no terminal. Names carry the prefix. An update is a `git pull` or a fresh unpack.
 
 ### As symlinks
 
 ```sh
-git clone git@github.com:lov3g00d/grimoire.git ~/Projects/personal/grimoire
+git clone https://github.com/lov3g00d/grimoire.git ~/src/grimoire
 mkdir -p ~/.claude/agents ~/.claude/skills
-for a in ~/Projects/personal/grimoire/agents/*.md; do
+for a in ~/src/grimoire/agents/*.md; do
   ln -s "$a" ~/.claude/agents/
 done
-for s in ~/Projects/personal/grimoire/skills/*/; do
-  ln -s "$s" ~/.claude/skills/
+for s in ~/src/grimoire/skills/*/; do
+  ln -s "${s%/}" ~/.claude/skills/
 done
 ```
 
-Linked parts use bare names: `jarvis`, `/brief`. Link all of them or none: the seats preload `protocol` and the playbooks link to each other. After an update, run the loop again and delete the links whose target is gone. A seat whose `protocol` link is missing starts without it, and the only warning goes to the debug log.
+Linked parts use bare names: `jarvis`, `/brief`. Link all of them or none: the seats preload `protocol` and the playbooks link to each other. After an update, run the loop again and delete the links whose target is gone. A seat whose `protocol` link is missing starts without it, and the only warning goes to the debug log. In Git Bash on Windows `ln -s` makes copies, which go stale, so use the folder install there.
 
 A linked playbook wins over a project skill of the same name, so `build` or `release` from here replaces a repository's own. Use the plugin install where that matters.
 
 To try a checkout without installing anything, start a session with `claude --plugin-dir <path>`.
 
+### Check a new install
+
+1. `/status` shows the version of Claude Code the session runs.
+2. Typing `/` lists the playbooks, with the prefix for a plugin or folder install.
+3. `/challenge` on any plan or note, with its prefix where the install has one, comes back with findings in the fixed shape. That shows the forked checkers work.
+
+In the default and accept-edits permission modes a session asks before it reads a playbook's reference files, because they sit in the toolkit's folder and not in the project. Say yes to that prompt, or add the toolkit's folder to the session. A run that nobody can answer, such as a headless one, needs the folder added.
+
 ## Use
+
+A step runs when someone names it. A session also picks a playbook from its description, but that is a convenience and it misses requests that use other words. Start each step of the line by name.
 
 ```text
 /brief add rate limiting to the upload endpoint
@@ -241,24 +259,9 @@ Jarvis, find out why the nightly build fails and fix it.
 /improve "<the lesson that came back>" <evidence paths>
 ```
 
-These are the names of a linked install. With the plugin installed, or loaded with `--plugin-dir`, a mention carries the prefix: `@agent-grimoire:fury`.
+These are the names of a linked install. With the plugin or the folder install every name carries the prefix: `/grimoire:brief`, `@agent-grimoire:fury`, and `grimoire:karnak` for the Agent tool and in an `Agent()` rule. Most bare slash names resolve there too. `/brief` does not, because Claude Code 2.1.347 has a command of its own with that name.
 
-```sh
-claude --agent karnak --settings '{"autoMemoryEnabled": false}' "/acceptance-kit docs/briefs/0007-upload-limit.md ~/kits/0007-slice-1 slice 1"
-claude "/build slice 1 of docs/briefs/0007-upload-limit.md"
-claude --agent karnak --settings '{"autoMemoryEnabled": false}' "/evaluate ~/kits/0007-slice-1 <digest from the kit receipt> . main 1"
-```
-
-Two kinds of deny rule back the separation of builder and QA. Keep them in a settings file and start every build session with it, for example `claude --settings ~/.claude/build-session.json`:
-
-```json
-{ "permissions": { "deny": ["Agent(karnak)", "Agent(grimoire:karnak)", "Read(~/kits/**)"] } }
-```
-
-- The `Agent` rules stop the builder from starting the QA seat. `Agent(karnak)` matches a linked seat and `Agent(grimoire:karnak)` the plugin's. Each matches only its own spelling, which was checked on 2.1.347.
-- `Read(~/kits/**)` stops the builder's file tools from opening a kit. It does not cover every shell command, so keep kits out of the repository and out of its parent directory as well.
-
-The QA commands above turn auto memory off, so that nothing from a kit lands in tool memory.
+`karnak` is the one seat meant to run as a session of its own, apart from the session that builds. Start it outside the repository under test, give it the brief and the candidate by path, and keep kits out of the repository and out of its parent directory. [Keeping the builder and the QA seat apart](skills/acceptance-kit/references/separation.md) has two optional settings files that hold that line without a flag, and says what they do not hold.
 
 ## License
 

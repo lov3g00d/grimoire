@@ -11,7 +11,7 @@
     {
       "name": "grimoire",
       "source": "./",
-      "description": "An engineering department for Claude Code - seats, playbooks and one protocol for running a one-person software factory."
+      "description": "An engineering toolkit for Claude Code - seats, playbooks and one protocol. Each part works alone, and an operator can run them in order as a software factory."
     }
   ]
 }
