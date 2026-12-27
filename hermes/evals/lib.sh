@@ -28,7 +28,7 @@ Out of scope: every other file
 Follows: none
 
 To start this: move the card to Ready. A comment alone starts nothing." \
-    --initial-status blocked --assignee default --skill factory-ticket --max-runtime 15m --max-retries 1 \
+    --initial-status blocked --assignee "$PROFILE" --skill factory-ticket --max-runtime 15m --max-retries 1 \
     --idempotency-key "task:demo:$1" --completion-contract local-only
 }
 
