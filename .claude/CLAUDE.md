@@ -93,7 +93,7 @@ hermes/tests/test-protected-paths.sh
 for f in agents/*.md skills/*/SKILL.md; do sed -n '2,/^---$/p' "$f" | sed '$d' | yq . >/dev/null || echo "$f: frontmatter is not valid YAML"; done
 ```
 
-The last line needs `yq`. Without Hermes on the machine, `hermes/tests/check.sh` checks the text only. `claude plugin validate` does not catch a frontmatter block that only parses after a repair.
+The last line needs `yq`. Without Hermes on the machine, `hermes/tests/check.sh` checks the text only. In a worker of Hermes it skips the board and says so, so run it from your own shell before a merge. `claude plugin validate` does not catch a frontmatter block that only parses after a repair.
 
 The sandbox test script uses a stub `podman` and starts no container. After a change to the wrapper, also run the self-test, which does start containers. Substitute any trusted image that is already local:
 
