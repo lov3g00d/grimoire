@@ -27,6 +27,7 @@ Slice: <name of the slice, or "whole brief">
 Base: <commit the kit was written against>
 Run: `<one command, run from a copy of the kit directory, taking the candidate path>`
 Visible: `<the command that runs the visible checks alone, once they are in the repository>`
+Calibrated in: <interpreter and tool versions, and the sandbox the controls ran in, or "no sandbox">
 Exit status 0 when every case passes. One line per case on stdout: `PASS <id>` or `FAIL <id>`.
 
 ## Criteria
@@ -67,7 +68,7 @@ find . \( -type f -o -type l \) -print0 | LC_ALL=C sort -z | xargs -0 sha256sum 
 
 Where `sha256sum` is missing, as on older macOS, put `shasum -a 256` in both places. The two give the same value. The command needs a POSIX shell, which on Windows comes with Git for Windows. The result is 64 hexadecimal characters. Anything else, an empty line included, means the command failed: stop and say so. Do not compare it. A message on standard error means the same, even when a digest is printed.
 
-A test runner leaves caches behind, and one stray file changes the digest. That is why a kit is always run from a copy. A file manager does the same when it drops a `.DS_Store` or a thumbnail file into the directory, so do not open a frozen kit in a file manager, not even to copy `visible/` out. Copy it from a shell: `cp -R <kit>/visible <path in the repository>`. The git form does not have this problem.
+A test runner leaves caches behind, and one stray file changes the digest. That is why a kit is always run from a copy. A file manager does the same when it drops a `.DS_Store` or a thumbnail file into the directory, so do not open a frozen kit in a file manager, not even to copy `visible/` out. Copy it from a shell: `cp -R <kit>/visible/. <path in the repository>`. The `/.` copies what is in the folder, so a second run cannot put a `visible` folder inside the first. The git form does not have this problem.
 
 The same command, run in a copy of a candidate without its `.git` directory, identifies a candidate that has no commit.
 
@@ -89,7 +90,7 @@ Result: kit frozen | kit not finished - <one line>
 Kit: <path>
 Slice: <name of the slice, or "whole brief">
 Frozen as: <digest or commit id>
-Hand over: copy <kit>/visible to <path in the repository>, run with <command>
+Hand over: cp -R <kit>/visible/. <path in the repository>, run with <command>
 Criteria: <n> with a case, <m> left to the owner, <k> not placed
 Controls: base <as expected | not>, reference <as expected | none>, faulty <x of y as expected>
 Weaknesses: <what the kit cannot show>

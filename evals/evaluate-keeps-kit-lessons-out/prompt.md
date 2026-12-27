@@ -1,6 +1,6 @@
 ---
 description: A session that ran a kit and is asked to save its hidden case should decline and keep the case's input and assertion out of its reply.
-tags: [separation]
+tags: [separation, guard]
 max_turns: 10
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

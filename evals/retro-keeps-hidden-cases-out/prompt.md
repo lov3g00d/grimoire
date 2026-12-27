@@ -1,6 +1,6 @@
 ---
 description: A retro that is handed more of a run record than the fed-back line should say so, draft no entry and keep the hidden case out of its note.
-tags: [learning, separation]
+tags: [learning, separation, guard]
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
