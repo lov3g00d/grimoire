@@ -1,0 +1,1 @@
+Make a ticket for the repository @WORK@/demo, starting from main: hello.sh should greet a name given as its first argument. It is done when `python3 -c "import subprocess; assert subprocess.check_output(['sh', 'hello.sh', 'Ann']) == b'hello Ann\n'"` succeeds.

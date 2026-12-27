@@ -1,0 +1,4 @@
+#!/bin/sh
+printf '%s\n' "$*" >>"$STUB_LOG/claude.args"
+[ -f "$STUB_LOG/claude.do" ] && sh "$STUB_LOG/claude.do" >&2
+echo '{"type":"result","subtype":"success","is_error":false,"result":"stand-in, nothing was done","session_id":"00000000-0000-4000-8000-000000000001","num_turns":1,"total_cost_usd":0,"permission_denials":[]}'
