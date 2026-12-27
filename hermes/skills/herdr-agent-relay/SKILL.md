@@ -78,8 +78,10 @@ When the user asks for one, or when the session is resolved and no agent of the 
 1. Pick the workspace: the one the user names, otherwise the one an agent in that repository already uses, your own pane included. Create a tab there without taking focus:
 
    ```
-   herdr --session <session> tab create --workspace <workspace_id> --cwd <repository> --no-focus
+   herdr --session <session> tab create --workspace <workspace_id> --cwd <repository> --label <name> --no-focus
    ```
+
+   The tab's `<name>` is the one the agent starts with in step 2, and it states the job, not the tool.
 
    With neither, the project gets its own workspace, labelled with the repository's name. Reuse one with that label from `herdr --session <session> workspace list`, or create it:
 
