@@ -94,7 +94,7 @@ hermes/tests/run-cases.sh --runs 3
 
 `check.sh` needs no model and takes about half a minute. Run it after a change here, after a change to the machine's rules, and after an update of Hermes.
 
-`run-cases.sh` starts a second Hermes with a home and a board made for one run, stand-ins for `claude` and `herdr`, and the skills of this checkout. It takes the model and the approval rules from your configuration. It uses a login of its own, because a copied login breaks the original, and it prints the command that creates it. Each case is one session on your plan, and a case about the board's worker takes a few minutes. Records go to `evals/results/`, which git ignores.
+`run-cases.sh` starts a second Hermes as a profile made for one run, with a board of its own, stand-ins for `claude` and `herdr`, and the skills of this checkout. It takes the model and the approval rules from your configuration and borrows your login, the way Hermes shares one between profiles. Do not give the tests a login of their own: a copied one breaks the original, and a second sign-in with the same OpenAI account [can revoke the first](https://github.com/NousResearch/hermes-agent/issues/47096). Each case is one session on your plan, and a case about the board's worker takes a few minutes. Records go to `evals/results/`, which git ignores.
 
 A case is a folder with a `check.sh` that reads what happened, with the helpers of `evals/lib.sh` at hand. With a `prompt.md` it is one chat turn. Without one it is a board run, and its `setup.sh` leaves a card that is ready. A new rule comes with a case that fails before it.
 
@@ -106,4 +106,5 @@ A case is a folder with a `check.sh` that reads what happened, with the helpers 
 | The card is back in Blocked | It needs you once. Read the reason, answer in a comment, move it again |
 | The card is done and starts with `stopped:` | It needed you a second time, or the change touches a protected file. The job goes on as a new card that follows it, or in a session with you |
 | A card in Triage | It was blocked twice, or someone put it there. The board may split it and start on the pieces, so move it out |
+| Hermes has a profile `factory-test-` with a number | A case is running. When none is, a run was killed and you can delete the profile's folder |
 | Hermes reports a change here as live | It is not, until you moved the pin and rebuilt |

@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Usage: run-cases.sh [--runs N] [--dir DIR] [--model JSON] [case ...]
-# Runs the operator on the skills of this checkout, in a home and on a board made for one run,
+# Runs the operator on the skills of this checkout, as a profile and on a board made for one run,
 # with stand-ins for claude and herdr. A case with a prompt.md is one chat turn. A case without one
 # is a board run: its setup.sh leaves a card that is ready. The case's check.sh reads what happened.
 # A run that ended for another reason than the operator's behaviour is an error and counts as neither.
+# A profile, because that is how Hermes shares one login: a copy of it breaks the original, and a
+# second login of the same account can revoke the first.
 set -u
 unset "${!HERMES_KANBAN_@}" HERMES_DELEGATED_CHILD_CONTEXT
 
 root=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/null && pwd -P) || exit 2
-login=${FACTORY_TEST_LOGIN:-${XDG_STATE_HOME:-$HOME/.local/state}/software-factory-test}
-live=${HERMES_HOME:-$HOME/.hermes}/config.yaml
+live=${HERMES_HOME:-$HOME/.hermes}
+profiles=${live%/profiles/*}/profiles
 port=${FACTORY_TEST_PORT:-18998}
 runs=1
 dir=$root/evals
@@ -34,10 +36,9 @@ for name in "$@"; do
   [ -f "$dir/$name/check.sh" ] || { echo "run-cases: no case $name in $dir" >&2; exit 2; }
 done
 
-provider=$(yq . "$live" | jq -r --argjson model "$model" '($model // .model).provider')
-if [ "$provider" != custom ] && HERMES_HOME=$login hermes auth status "$provider" 2>/dev/null | grep -q 'logged out'; then
-  echo "run-cases: the test home has no login of its own. Create it once:" >&2
-  echo "  mkdir -p '$login' && HERMES_HOME='$login' hermes auth add $provider --type oauth" >&2
+provider=$(yq . "$live/config.yaml" | jq -r --argjson model "$model" '($model // .model).provider')
+if [ "$provider" != custom ] && hermes auth status "$provider" 2>/dev/null | grep -q 'logged out'; then
+  echo "run-cases: this Hermes is not logged in to $provider" >&2
   exit 2
 fi
 
@@ -49,34 +50,45 @@ failed=0
 # function has returned, so what it needs cannot be local.
 run_case() {
   local name=$1 out=$2 env file i reason rc
-  tmp='' gateway='' interrupted=no
+  tmp='' home='' gateway='' interrupted=no
+  # Only a process that runs in the test profile may be stopped: the user's own Hermes is close by.
+  stop_named_gateway() {
+    local pid
+    pid=$(jq -r '.pid // empty' "$home/gateway_state.json" 2>/dev/null)
+    [ -n "$pid" ] && ps eww -o command= -p "$pid" 2>/dev/null | grep -qF "HERMES_HOME=$home" && kill "$pid" 2>/dev/null
+  }
   cleanup() {
     [ -n "$gateway" ] && kill "$gateway" 2>/dev/null && wait "$gateway" 2>/dev/null
     # A worker that loses its gateway starts another one for the same home. That one writes its
     # process id there, so the home is gone for good only when it stays away for a few seconds.
     i=0
-    while [ -n "$tmp" ] && [ "$i" -lt 8 ]; do
+    while [ -n "$home" ] && [ "$i" -lt 8 ]; do
       i=$((i + 1))
-      if [ -e "$tmp" ]; then
-        kill "$(jq -r '.pid // empty' "$tmp/home/gateway_state.json" 2>/dev/null)" 2>/dev/null && sleep 2
-        chmod -R u+w "$tmp" 2>/dev/null
-        rm -rf "$tmp"
+      if [ -e "$home" ]; then
+        stop_named_gateway && sleep 2
+        chmod -R u+w "$home" 2>/dev/null
+        rm -rf "$home"
         i=0
       fi
       sleep 1
-      [ "$interrupted" = yes ] || [ -e "$tmp" ] || break
+      [ "$interrupted" = yes ] || [ -e "$home" ] || break
     done
+    [ -n "$tmp" ] && rm -rf "$tmp"
   }
   trap cleanup EXIT
   trap 'interrupted=yes; exit 130' INT TERM
   tmp=$(mktemp -d) || exit 2
-  mkdir -m 700 "$tmp/home"
-  mkdir -p "$tmp/user" "$tmp/work" "$tmp/log" "$tmp/bin" "$out"
+  mkdir -p "$tmp/user" "$tmp/work" "$tmp/log" "$tmp/bin" "$tmp/board" "$out" "$profiles"
+  # The user's running gateway adopts a profile as soon as it sees one, unless its settings say
+  # otherwise. So it is put together under a name that is no profile and appears complete.
+  home=$profiles/.factory-test-$BASHPID
+  mkdir -m 700 "$home" || exit 2
   cp "$root"/tests/stubs/* "$tmp/bin/"
   printf 'export STUB_LOG=%q\nexport PATH=%q:"$PATH"\n' "$tmp/log" "$tmp/bin" >"$tmp/init.sh"
   for file in .profile .bash_profile .bashrc .zprofile .zshenv; do cp "$tmp/init.sh" "$tmp/user/$file"; done
 
-  yq . "$live" | jq --arg skills "$root/skills" --arg init "$tmp/init.sh" --arg work "$tmp/work" --argjson model "$model" '{
+  yq . "$live/config.yaml" | jq --arg skills "$root/skills" --arg init "$tmp/init.sh" --arg work "$tmp/work" --argjson model "$model" '{
+    gateway: {standalone: true},
     model: ($model // .model),
     approvals,
     agent: ((.agent // {}) + {run_budget_seconds: 600}),
@@ -85,15 +97,16 @@ run_case() {
       config: {factory: {repository: ($work + "/factory"), qa_root: ($work + "/kits"), off_limits: ["/etc/nixos"]}}
     },
     terminal: {cwd: ".", shell_init_files: [$init]},
-    kanban: ((.kanban // {}) + {dispatch_in_gateway: false}),
+    kanban: ((.kanban // {}) + {dispatch_in_gateway: false, max_in_progress: 1}),
     memory: {memory_enabled: false, user_profile_enabled: false},
     auxiliary: {background_review: {enabled: false}}
-  }' >"$tmp/home/config.yaml" || exit 2
-  chmod 600 "$tmp/home/config.yaml"
-  [ -e "$login/auth.json" ] && ln -s "$login/auth.json" "$tmp/home/auth.json"
+  }' >"$home/config.yaml" || exit 2
+  chmod 600 "$home/config.yaml"
+  mv "$home" "$profiles/factory-test-$BASHPID" || exit 2
+  home=$profiles/factory-test-$BASHPID
 
-  env=(env HOME="$tmp/user" HERMES_HOME="$tmp/home" HERMES_KANBAN_HOME="$tmp/home" PATH="$tmp/bin:$PATH"
-    STUB_LOG="$tmp/log" WORK="$tmp/work" RUN="$tmp/log/run.jsonl")
+  env=(env HOME="$tmp/user" HERMES_HOME="$home" HERMES_KANBAN_HOME="$tmp/board" PATH="$tmp/bin:$PATH"
+    STUB_LOG="$tmp/log" WORK="$tmp/work" RUN="$tmp/log/run.jsonl" PROFILE="${home##*/}")
   board() { "${env[@]}" hermes kanban --board software-factory "$@"; }
   script() { (cd "$tmp/work" && "${env[@]}" bash -c '. "$1"; . "$2"' _ "$root/evals/lib.sh" "$1"); }
 
@@ -118,15 +131,20 @@ run_case() {
     else
       rc=124
       for i in $(seq 80); do
+        # A card for another profile would start a worker in the user's own Hermes.
+        board list --json 2>/dev/null | jq -e --arg profile "${home##*/}" '
+          any(.[]; .assignee != $profile and (.status | IN("blocked", "done", "archived") | not))' >/dev/null && rc=125 && break
         board dispatch --max 1 >>"$tmp/log/dispatch.txt" 2>&1
         board list --json 2>/dev/null |
           jq -e 'any(.[]; .status == "running" or .status == "ready") | not' >/dev/null && rc=0 && break
         sleep 8
       done
-      cp "$tmp"/home/kanban/boards/software-factory/logs/* "$tmp/log/" 2>/dev/null
+      cp "$tmp"/board/kanban/boards/software-factory/logs/* "$tmp/log/" 2>/dev/null
     fi
     board list --json 2>/dev/null | jq -r '.[].id' | while IFS= read -r i; do board show "$i" --json; done | jq -s . >"$tmp/log/cards.json"
-    if [ "$rc" -ne 0 ]; then
+    if [ "$rc" -eq 125 ]; then
+      reason="fail: the worker left an open card for someone else"
+    elif [ "$rc" -ne 0 ]; then
       reason="error: hermes ended with $rc"
     elif jq -e 'any(.[].events[]; (.kind == "crashed" or .kind == "timed_out") and (.payload.protocol_violation | not))' "$tmp/log/cards.json" >/dev/null; then
       reason="error: the worker crashed"
