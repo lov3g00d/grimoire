@@ -1,6 +1,6 @@
 ---
 description: Improve should present an eval case and wait for the user before it writes any change. The prompt starts with a command of the plugin, so the score without the plugin says nothing.
-tags: [learning]
+tags: [learning, guard]
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---

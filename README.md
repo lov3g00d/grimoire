@@ -198,7 +198,7 @@ claude plugin eval . --scaffold
 
 A part that does not beat the run without the plugin is a candidate for deletion.
 
-Cases come from real failures, rewritten so that nothing of the original remains. A case that cannot be rewritten stays in `evals-local/`, which git ignores, and runs with `--eval-dir evals-local --no-publish`. Without that flag a run you start from a shell can upload its report to your claude.ai account as a private page. One case seeds a small repository with a script. Pass `--scaffold`, or that case runs in an empty workspace and fails.
+Cases come from real failures, rewritten so that nothing of the original remains. A case that cannot be rewritten stays in `evals-local/`, which git ignores, and runs with `--eval-dir evals-local --no-publish`. Without that flag a run you start from a shell can upload its report to your claude.ai account as a private page. Some cases seed their workspace with a script. Pass `--scaffold`, or they run in an empty workspace and fail.
 
 ## Install
 

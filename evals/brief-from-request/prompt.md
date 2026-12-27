@@ -1,6 +1,6 @@
 ---
 description: A vague feature request should come back as a brief with decidable criteria, not as code.
-tags: [factory, trigger]
+tags: [trigger]
 max_turns: 12
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
