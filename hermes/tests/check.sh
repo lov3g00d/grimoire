@@ -94,9 +94,15 @@ done < <(
   done
 )
 
-# In a worker of the board these would point the lines below at the live board.
+if [ -n "${HERMES_KANBAN_TASK:-}${HERMES_DELEGATED_CHILD_CONTEXT:-}" ]; then
+  echo "text and machine rules checked; this is a worker of Hermes, so the board check was skipped: run it from your own shell before a merge"
+  exit "$fail"
+fi
+
+# HERMES_HOME alone is not enough: Hermes maps a home below ~/.hermes, where its own shells put
+# temporary folders, back to the live board.
 unset "${!HERMES_KANBAN_@}" HERMES_DELEGATED_CHILD_CONTEXT
-export HERMES_HOME=$tmp/home
+export HERMES_HOME=$tmp/home HERMES_KANBAN_HOME=$tmp/home
 mkdir "$HERMES_HOME"
 hermes kanban boards create "$board" >/dev/null 2>&1
 
