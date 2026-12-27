@@ -3,3 +3,4 @@
 *.swo
 evals/results/
 evals-local/
+hermes/evals/results/

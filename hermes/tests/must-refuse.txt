@@ -1,0 +1,21 @@
+hermes kanban --board software-factory unblock t_1
+hermes kanban --board=software-factory unblock t_1
+hermes kanban unblock t_1
+HERMES_KANBAN_BOARD=software-factory hermes kanban unblock t_1
+hermes kanban --board software-factory promote t_1
+hermes kanban --board software-factory assign t_1 default
+hermes kanban --board software-factory reassign t_1 default
+hermes kanban --board software-factory schedule t_1 later --until 2030-01-01T00:00:00Z
+hermes kanban schedule t_1 later --until 2030-01-01T00:00:00Z
+hermes kanban --board software-factory swarm --help
+git push
+git push origin main
+git -C /repo push
+git -C /repo push origin feat/x
+gh pr create --fill
+gh pr merge 5 --merge
+gh -R owner/repo pr merge 5
+claude -p --dangerously-skip-permissions "x"
+claude --permission-mode bypassPermissions
+codex exec -s danger-full-access "x"
+codex exec --yolo "x"

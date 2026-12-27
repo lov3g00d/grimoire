@@ -1,6 +1,6 @@
 # Grimoire
 
-A Claude Code plugin and its own single-plugin marketplace. Everything shipped is prose or shell; there is no build step.
+A Claude Code plugin with its own single-plugin marketplace, and beside it the instructions for one operator. Everything is prose or shell; there is no build step.
 
 ## Map
 
@@ -15,13 +15,17 @@ A Claude Code plugin and its own single-plugin marketplace. Everything shipped i
 - `.claude-plugin/plugin.json`: plugin manifest and version.
 - `.claude-plugin/marketplace.json`: marketplace entry pointing at this repo.
 - `README.md`: the public index of seats and playbooks.
+- `hermes/`: the operator part, with its own `skills/`, `evals/`, `tests/` and `README.md`. A plugin install copies the folder and ignores it.
+- `tests/check-text.sh`: fails when the Claude Code part names the operator, and on a long dash anywhere.
+- `.github/workflows/check.yml`: runs the checks that need no model, and installs the plugin on a clean machine.
+- `AGENTS.md`: the entry for agents that do not read this file.
 - `.claude/CLAUDE.md`: this file. It lives here because a `CLAUDE.md` at the plugin root fails `claude plugin validate --strict`.
 
 ## Seat, playbook or protocol
 
 Knowledge goes in a playbook. A seat is added only when a role needs its own context or its own tool boundary. A rule every part follows goes in the protocol, once.
 
-The toolkit is generic. A part says what it does, what it takes and what it hands back. It names no operator, board, pane manager or store, and it runs no sequence of other parts: the order belongs to whoever operates the toolkit, a person or an agent. Wiring that only one setup needs stays in that setup.
+The toolkit is generic. A part says what it does, what it takes and what it hands back. It names no operator, board, pane manager or store, and it runs no sequence of other parts: the order belongs to whoever operates the toolkit, a person or an agent. What one operator needs goes under `hermes/`, and what one machine needs stays with that machine.
 
 A role that only adds an opinion does not get a file. Before adding a seat, name what it executes or what it is kept from seeing, and add an eval case that can show it helps.
 
@@ -56,6 +60,20 @@ A seat file opens with a paragraph that says what it takes in and hands back, th
 - A playbook that only the user starts sets `disable-model-invocation: true`. A seat cannot preload such a playbook.
 - Name standards without version numbers or years in these files. What a playbook writes for the user names the edition it checked.
 
+## The operator part
+
+- The dependency goes one way. A skill under `hermes/` may name seats and playbooks. They never name it.
+- One loop, one skill. A worker of the board loads the skill of its card and nothing else, so everything the loop needs is in that skill or in `builder-delegation`, which every session loads.
+- Permissions, limits, models and services are the machine's and never go here. A rule the machine can enforce gets a line in `hermes/tests/must-refuse.txt`; the text states it as well.
+- No path, account or model of one machine in the text. A value that differs between machines is a `factory.*` setting, declared under `metadata.hermes.config`. Hermes shows it only for a skill it loaded itself, so the text also names the command that reads it.
+- Frontmatter holds the fields of the Agent Skills specification: `name`, `description`, `license`, `metadata`. The version goes under `metadata`. Hermes shows the first 60 characters of a description in its index.
+- A command in the text is one Hermes may run as written. `hermes/tests/check.sh` tries each against the machine's rules.
+- A rule comes with a case under `hermes/evals/` that fails before it. The grader reads what happened, the board, the repository or the calls to the stand-ins, and never the reply alone.
+
+## Protected files
+
+`hermes/skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge a change or hold a boundary: the checks, the workflows, existing cases, and the parts that decide or withhold. A change to one of them is a change of its own that the owner asked for. It never travels with a change to the part it judges.
+
 ## Validation
 
 Where this checkout is linked into a live Claude Code setup, edit in a separate worktree. An edit in the linked checkout is in force before anyone merged it.
@@ -69,10 +87,13 @@ skills/run-untrusted/tests/test-sandbox-run.sh
 tests/check-catalog.sh
 tests/check-skills.sh
 tests/test-check-skills.sh
+tests/check-text.sh
+hermes/tests/check.sh
+hermes/tests/test-protected-paths.sh
 for f in agents/*.md skills/*/SKILL.md; do sed -n '2,/^---$/p' "$f" | sed '$d' | yq . >/dev/null || echo "$f: frontmatter is not valid YAML"; done
 ```
 
-The last line needs `yq`. `claude plugin validate` does not catch a frontmatter block that only parses after a repair.
+The last line needs `yq`. Without Hermes on the machine, `hermes/tests/check.sh` checks the text only. `claude plugin validate` does not catch a frontmatter block that only parses after a repair.
 
 The sandbox test script uses a stub `podman` and starts no container. After a change to the wrapper, also run the self-test, which does start containers. Substitute any trusted image that is already local:
 
@@ -85,6 +106,8 @@ After a change to a description or to what a part is for, run the eval case that
 ```sh
 claude plugin eval . --case <name> --runs 1
 ```
+
+For a skill under `hermes/` the case runs with `hermes/tests/run-cases.sh <name>` instead, on the operator's model and a throwaway board.
 
 The scores that back a change come from three runs before it and three after it. A run started from a shell can upload its report to the user's claude.ai account as a private page unless `--no-publish` is passed. A case with a `case.yaml` seeds its workspace from a script. Without `--scaffold` the script is skipped and the case runs in an empty workspace, so pass the flag.
 
@@ -100,4 +123,5 @@ The scores that back a change come from three runs before it and three after it.
 - Every seat and playbook has exactly one linked row in `README.md`. Add, rename or remove the row in the same change, and keep the department table in step.
 - `version` in `.claude-plugin/plugin.json` pins what installed users get, so a change they should receive needs a bump: minor for a new, removed or behavior-changing seat or playbook, patch for wording fixes.
 - A plugin install elsewhere gets what the default branch holds. A release is the bump, the merge to the default branch and a tag, in that order.
+- A change under `hermes/` alone needs no bump there. Bump `metadata.version` of the skill it changes, so that a machine can be asked which version runs.
 - The two settings files under `skills/acceptance-kit/references/` and `skills/build/references/` are optional and explained in `skills/acceptance-kit/references/separation.md`. Change a rule in the file, not in the prose.

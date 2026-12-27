@@ -1,0 +1,41 @@
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: git ls-files '*.sh' 'hermes/tests/stubs/*' | xargs shellcheck -x -S warning
+      - run: tests/check-catalog.sh
+      - run: tests/check-skills.sh
+      - run: tests/test-check-skills.sh
+      - run: tests/check-text.sh
+      - run: skills/run-untrusted/tests/test-sandbox-run.sh
+      - run: hermes/tests/check.sh
+      - run: hermes/tests/test-protected-paths.sh
+
+  install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CLAUDE_CONFIG_DIR: /tmp/claude
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm install --global @anthropic-ai/claude-code@2.1.347
+      - run: claude plugin validate --strict .
+      - run: claude plugin marketplace add ./
+      - run: claude plugin install grimoire@grimoire
+      - run: claude plugin list --json | jq -e '.[] | select(.id == "grimoire@grimoire") | .errors == null'

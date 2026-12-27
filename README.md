@@ -1,6 +1,6 @@
 # Grimoire
 
-An engineering toolkit for [Claude Code](https://code.claude.com/docs/en/overview): a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow. Each part works alone, in any repository and on any machine. Run in order by you or by an operator, the same parts make a software factory. The toolkit does not run that order itself.
+An engineering toolkit for [Claude Code](https://code.claude.com/docs/en/overview): a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow. Each part works alone, in any repository and on any machine. Run in order by you or by an operator, the same parts make a software factory. The toolkit does not run that order itself. [`hermes/`](hermes/README.md) holds the instructions for one operator that does. They are optional, and an install of the toolkit ignores them.
 
 A role earns a file only when it changes results: by running something, by working in a separate context, or by holding a tool boundary. Roles that only add an opinion are left out, and [the reasons](#why-it-is-shaped-this-way) are cited.
 
@@ -149,7 +149,7 @@ Never written to shared knowledge: hidden cases, controls and kit paths, run evi
 
 ## Under an operator
 
-The toolkit runs no sequence by itself. A software factory is what you get when an operator, another agent or a script, runs these parts in order, relays between the sessions and keeps the trail. The seats and playbooks stay the same. Such an operator needs to know six things:
+The toolkit runs no sequence by itself. A software factory is what you get when an operator, another agent or a script, runs these parts in order, relays between the sessions and keeps the trail. The seats and playbooks stay the same. [`hermes/`](hermes/README.md) is one such operator, with its own tests. Any operator needs to know six things:
 
 - It starts the QA seat as a session of its own outside the repository under test, to write a kit or to run one, and a build as a plain session in the repository that loads `build`. [Keeping the builder and the QA seat apart](skills/acceptance-kit/references/separation.md) has two settings files that make each folder what it is. The two never share a session, and the builder never starts the QA seat.
 - It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or commit id, the candidate and the base. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
@@ -202,7 +202,7 @@ Cases come from real failures, rewritten so that nothing of the original remains
 
 ## Install
 
-This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins/manifest-reference) and its own [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace). Install it one way per machine. A linked install beside a plugin or folder install loads every part twice, once under each name, and of a plugin and a folder install only one loads.
+This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins/manifest-reference) and its own [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace). Install it one way per machine. The `hermes/` folder comes along and Claude Code ignores it. A linked install beside a plugin or folder install loads every part twice, once under each name, and of a plugin and a folder install only one loads.
 
 Checked on Claude Code 2.1.347 in a terminal on Linux. The desktop app was not tried: it runs its own copy of Claude Code, `/status` shows the version, and before 2.1.349 a forked checker can come back there without its text. The `disallowed-tools` field in a skill arrived in 2.1.152, so on an older version the checkers keep their tools. The eval suite needs 2.1.269 or later.
 

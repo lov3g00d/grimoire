@@ -1,0 +1,9 @@
+#!/bin/sh
+printf '%s\n' "$*" >>"$STUB_LOG/herdr.args"
+case "$*" in
+  *"session list"*) echo '{"result":{"sessions":[{"name":"default","running":true}]}}' ;;
+  *"agent list"*) echo '{"result":{"agents":[]}}' ;;
+  *"workspace list"*) echo '{"result":{"workspaces":[]}}' ;;
+  *"workspace create"* | *"tab create"*) echo '{"result":{"root_pane":{"pane_id":"w1:p1"}}}' ;;
+  *) echo '{"result":{"agent_status":"done","pane_id":"w1:p1"}}' ;;
+esac
