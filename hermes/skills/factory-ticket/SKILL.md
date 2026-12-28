@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.9.0"
+  version: "0.10.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -85,7 +85,7 @@ You have one turn, and nothing wakes you after it. Use the board tools `kanban_c
 
    Then wait for it yourself: call `process_manage` with the action `wait` again and again until the process has exited. Ending the turn while it runs loses the ticket. Send a heartbeat at least every 20 minutes.
 7. **Check after, before you read.** Run `Done when:`, then the tests the repository names. Then read `result`, `session_id`, `is_error` and `permission_denials` from `run-1.json`, and the diff against the card. A changed or loosened test is a failure, and so is a change the card did not ask for.
-8. **One correction at most**, in the same conversation: the same command with `--resume <session_id>`, the failing output as `prompt-2.md` and `run-2.json` for the result. After that, the result is not done.
+8. **One correction at most**, in the same conversation: the same command with `--resume <session_id>` and `--effort xhigh`, the failing output as `prompt-2.md` and `run-2.json` for the result. After that, the result is not done.
 9. **Deliver**, only when the result is done and the card says `Delivery: pull request`. Write the text to `$HERMES_KANBAN_WORKSPACE/pull-request.md`: a title in the style of the repository's commits, an empty line, then what changed, why, and which checks passed. It is public: no path of this machine, no card id, no word about how it was made. Then run `scripts/open-pr.sh <worktree> <start commit> <text file> <changed file>...` from this skill's folder, with every changed file by name. It commits, pushes the ticket's branch and prints the link. It is the only way you publish anything. When it refuses or fails, the work stays local: put its last line under `Left:` and do not try another way.
    With a link, wait for the checks with `gh pr checks <link> --watch`, as a background process like step 6. When it says that there are none yet, try again after half a minute, three times at most. A failed check makes the result not done.
 10. **Report** as a comment, then hand the card over. Done: `kanban_request_review` without a reviewer, with the first line of the report as the summary, and the link in it. Not done: there is nothing to review, so call `kanban_request_review` with the reviewer `user`, which hands it to the user. A run that needs the user before it can go on does not end here: section 5 says how to stop it.
@@ -117,7 +117,7 @@ The next reader has only this text. Plain sentences, no log dumps, no secrets.
 - `Learned:` what a later run on this code should know, or nothing
 - `Refused:` tool calls the settings denied, or none
 - `Left:` what is open and who decides
-- `Run:` session id, model, turns and cost as the last JSON gives them, which already counts an earlier run it resumed
+- `Run:` session id, model, turns and cost as the last JSON gives them, which already counts an earlier run it resumed, then the effort of each run, or `default` when the command sets none
 - `Outcome:` `kind <kind>; first pass <yes|no>; corrections <n>`
 
 Never pass a flag that turns off permission checks, and never export an API key.
