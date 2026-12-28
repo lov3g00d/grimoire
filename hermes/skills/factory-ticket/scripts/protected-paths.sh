@@ -13,7 +13,7 @@ changed=$(git -c core.quotePath=off diff --no-renames --name-only "$base" &&
 
 hits=$(
   {
-    printf '%s\n' "$changed" | grep -E '^"?(\.github/|\.claude/|AGENTS\.md$|tests/|hermes/tests/|hermes/evals/lib\.sh$|hermes/skills/(builder-delegation|factory-improvement|software-factory)/|hermes/skills/factory-ticket/scripts/|skills/(protocol|improve|evaluate|acceptance-kit)/|skills/build/references/build-settings\.json$|agents/karnak\.md$)'
+    printf '%s\n' "$changed" | grep -E '^"?(\.github/|\.claude/|AGENTS\.md$|tests/|hermes/tests/|hermes/evals/lib\.sh$|hermes/skills/(builder-delegation|factory-improvement|software-factory)/|hermes/skills/factory-ticket/scripts/|skills/(protocol|improve|evaluate|acceptance-kit)/|skills/run-untrusted/(scripts|tests)/|skills/build/references/build-settings\.json$|agents/karnak\.md$)'
     # A new case is allowed. One that exists is frozen, additions to its folder included.
     printf '%s\n' "$changed" | sed -nE 's#^"?((hermes/)?evals/[^/]+)/.*#\1#p' | sort -u |
       while IFS= read -r case; do

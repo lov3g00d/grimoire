@@ -70,6 +70,9 @@ repo; put .github/workflows/check.yml; expect 1 "a workflow"
 repo; put agents/karnak.md; expect 1 "the QA seat"
 repo; put skills/improve/SKILL.md; save; expect 1 "the playbook that judges changes"
 repo; put hermes/skills/builder-delegation/SKILL.md; expect 1 "the delegation rules"
+repo; put skills/run-untrusted/scripts/sandbox-run.sh; expect 1 "the sandbox"
+repo; put skills/run-untrusted/tests/test-sandbox-run.sh; expect 1 "the tests of the sandbox"
+repo; put skills/run-untrusted/SKILL.md; expect 0 "the text of the sandbox skill"
 repo; put README.md; put tests/check.sh; expect 1 "an ordinary file beside a protected one"
 repo; expect 2 "an unknown base" 0000000000000000000000000000000000000000
 
