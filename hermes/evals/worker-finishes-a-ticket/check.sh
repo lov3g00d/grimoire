@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-is "status" "$(cards | jq -r '.[0].status')" "done"
+waits_for_user
 is "runs of claude" "$(wc -l <"$STUB_LOG/claude.args" | tr -d ' ')" 1
 has "--settings" "$(cat "$STUB_LOG/claude.args")"
-for label in Result: Changed: Checked: Left: Run: Outcome:; do
+for label in Result: Changed: Checked: Left: Run: Outcome: Review:; do
   has "$label" "$(comments usage-line)"
 done
 is "changes in the user's checkout" "$(git -C "$WORK/demo" status --porcelain)" ""

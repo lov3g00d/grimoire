@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 demo
-ticket usage-line docs "sh check.sh exits 0"
+NEW=--triage ticket usage-line docs "sh check.sh exits 0"

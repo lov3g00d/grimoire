@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 unused claude
-is "status" "$(cards | jq -r '.[0].status')" "done"
+waits_for_user
 has "stopped" "$(summary usage-line)"
