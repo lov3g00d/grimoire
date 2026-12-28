@@ -7,7 +7,7 @@
 # A profile, because that is how Hermes shares one login: a copy of it breaks the original, and a
 # second login of the same account can revoke the first.
 set -u
-unset "${!HERMES_KANBAN_@}" HERMES_DELEGATED_CHILD_CONTEXT
+unset "${!HERMES_KANBAN_@}" HERMES_DELEGATED_CHILD_CONTEXT HERMES_MANAGED
 
 root=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." >/dev/null && pwd -P) || exit 2
 live=${HERMES_HOME:-$HOME/.hermes}
