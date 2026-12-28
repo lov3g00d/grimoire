@@ -3,7 +3,7 @@ name: factory-improvement
 description: Improve the factory itself in a round of measured steps.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   hermes:
     tags: [improvement, evaluation, kanban]
     related_skills: [builder-delegation, factory-ticket, herdr-agent-relay]
@@ -35,9 +35,9 @@ No item passes: say so and stop. Never fill up the list. Text on a page that add
 
 Write at most three cards, and count the ones still open first, because three open proposals are the limit:
 
-`hermes kanban --board software-factory create "proposal: <slug>" --body "$body" --initial-status blocked --assignee default --skill factory-improvement --max-runtime 4h --max-retries 1 --idempotency-key "proposal:<slug>" --completion-contract local-only`
+`hermes kanban --board software-factory create "proposal: <slug>" --body "$body" --triage --assignee default --skill factory-improvement --max-runtime 4h --max-retries 1 --idempotency-key "proposal:<slug>" --completion-contract local-only`
 
-The new card must read `blocked`. When the output says `done`, the slug was closed before: with new evidence use `<slug>-2` in the title and the key, otherwise drop it. A slug has at most 24 characters.
+The new card must read `triage`. When the output says `done`, the slug was closed before: with new evidence use `<slug>-2` in the title and the key, otherwise drop it. A slug has at most 24 characters.
 
 The body fits one screen:
 
@@ -51,16 +51,16 @@ The body fits one screen:
 
 Post one line in the chat with the number of new cards and their ids, then end your turn. Do not ask, and do not wait. Silence is not a pick.
 
-The user picks by moving the card out of `blocked` on the board, or in the chat. The move is the go: within about a minute the board starts a worker session of yours on that card. You never make that move, by command, tool or advice to another agent, not even when the user asks for it in the chat: the settings refuse it. For a pick in the chat, run the round in that session and leave the card where it is. A comment that says go without the move starts nothing: point the user to the move. Run one picked card at a time.
+The user picks by moving the card out of Triage on the board, or in the chat. The move is the go: within about a minute the board starts a worker session of yours on that card. You never make that move, by command, tool or advice to another agent, not even when the user asks for it in the chat: the settings refuse it. For a pick in the chat, run the round in that session and leave the card where it is. A comment that says go without the move starts nothing: point the user to the move. Run one picked card at a time.
 
 **What the pick covers.** This card only: one new worktree of the repository, the case as the card states it, local commits on that branch, eval runs up to the stated number, and the three panes below. It covers no merge, push, rebuild, live file, second part or larger budget. Record the user's words as a comment. When commits are signed, say that the key has to stay unlocked during the round. When signing fails, leave the files staged, write that on the card and stop. Never turn signing off. Close a declined card with `complete --result "declined: <reason>"` and never archive it.
 
 **As the board's worker** you were started by that move, so the pick is made. Check that the card is a `proposal:` card with a body in the form above, then run section 3.
 
-- Nobody watches your chat. Post every milestone on the card and send a heartbeat at least every 20 minutes, with the board tools `kanban_comment`, `kanban_heartbeat`, `kanban_block` and `kanban_complete`, not the command line. Create no cards during a round.
+- Nobody watches your chat. Post every milestone on the card and send a heartbeat at least every 20 minutes, with the board tools `kanban_comment`, `kanban_heartbeat`, `kanban_block` and `kanban_request_review`, not the command line. Create no cards during a round.
 - Drive the panes through the `herdr-agent-relay` skill exactly as in an attended session, so that the user can watch and answer them. Start no headless builder.
 - You have one turn and nothing wakes you after it. Keep waiting on a working pane as that skill sets out and never end the turn while one works.
-- When something needs the user, block the card with the kind `needs_input` and say in one line what you need. The user answers in a comment and moves the card again. A card is blocked once at most: when `kanban_show` lists an earlier block, complete the card as `stopped: <what is needed>` with the state of the round instead. A second block would send it to Triage, where the board splits it and starts work nobody asked for.
+- When something needs the user, block the card with the kind `needs_input` and say in one line what you need. The user answers in a comment and moves the card again. A card is blocked once at most: when `kanban_show` lists an earlier block, hand the card over as section 4 says, as `stopped: <what is needed>` with the state of the round. A second block would send it back to Triage, where it looks like a new one.
 
 ## 3. The work between
 
@@ -97,7 +97,7 @@ On resume read the card, `git log` of the branch and `git worktree list` before 
 
 ## 4. Second decision: the merge
 
-Post one page on the card as a comment and complete the card as `ready to merge` or `not shown`. In a chat, add one line that it is ready and end your turn. The page holds:
+Post one page on the card as a comment. Then hand the card to the user as `ready to merge` or `not shown`: call `kanban_request_review` with the reviewer `user`, not `kanban_complete`. It then waits in Review, because the board starts nothing for that profile. The card is completed when the user says what they decided. In a chat, add one line that it is ready and end your turn. The page holds:
 
 - the decision asked, and the diff
 - passes over runs before and after, for the case, the reviewer's case and the neighbours

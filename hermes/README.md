@@ -11,26 +11,39 @@ This part is optional. The Claude Code part neither needs it nor mentions it, an
 | An answer, a review, a design | the question | `builder-delegation` | in a pane you can watch |
 | A change | the change, and how you will know it is done | `builder-delegation` | in a pane |
 | A risky or complex change | the same, and "factory mode" | `software-factory` | in panes, with hidden tests written by a separate session |
-| A small one-time job | "make a ticket for ..." | `factory-ticket` | headless, one run |
+| A small one-time job | "make a ticket for ..." | `factory-ticket` | headless, one run, then a review by Hermes |
 | A better factory | "start an improvement round" | `factory-improvement` | in panes, with a test before and after |
 
 `herdr-agent-relay` is how Hermes opens and prompts the panes, in [Herdr](https://github.com/herdrdev/herdr).
 
-The last two loops wait on the board. Hermes writes the card in Blocked, and **you start it by moving it to Ready**. A comment alone starts nothing. The machine refuses Hermes the commands that move a waiting card. That a new card is created in Blocked is a rule in the text, tested by a case, and not a refusal.
+The last two loops wait on the board. Hermes writes the card in Triage, and **you start it by moving it to Ready**. A comment alone starts nothing. The machine refuses Hermes the commands that move a waiting card. That a new card is created in Triage is a rule in the text, tested by a case, and not a refusal.
+
+## The board
+
+| Column | What it means | Who moves the card on |
+| :--- | :--- | :--- |
+| Triage | New, and waiting for your approval | you, to To do or Ready |
+| To do, Ready | Approved. It starts within about a minute, one card at a time | the board |
+| In progress | Claude Code works on it, or Hermes reviews it | Hermes |
+| Review, assigned to Hermes's profile | Finished, and about to be reviewed by a second model | the board |
+| Review, assigned to `user` | **Yours:** a pull request or local work, with the review on the card | you |
+| Blocked | **Yours:** one question in the middle of the work | you, after you answered in a comment |
+| Done | Merged or accepted | |
+| Archived | Dropped | |
+
+Claude Code writes the change and Hermes reviews it in a session of its own, so two different models have seen it before you do. The reviewer can send a ticket back once. After that it is yours, with whatever is still open.
 
 ## When a ticket is done
 
-The report is a comment on the card. Read `Result:` first, since a card in Done can also be `not done` or `stopped`. `Checked:` shows each command before and after the work, `Changed:` names the files, the worktree and the branch to look at, and `Left:` says what is open and who decides.
+It waits in Review under `user`. The summary holds the result and the link to the pull request. Two comments hold the rest: the report, where `Result:` can also say `not done` or `stopped` and `Left:` says what is open, and the review, which starts with `Review:`.
 
-Then tell Hermes what you decided, with the card's id. It adds one word or phrase to the card:
+| You want to | You do |
+| :--- | :--- |
+| Keep the work | merge the pull request, then move the card to Done or tell Hermes "ticket ... is merged" |
+| Have it changed | write what to change as a comment, then move the card back to Ready. The same branch and pull request get one more commit |
+| Not use it | close the pull request, then archive the card or tell Hermes "drop ticket ..." and why |
 
-| You decided to | You say | On the card |
-| :--- | :--- | :--- |
-| Keep the work as it is | "keep ticket ..." | `kept` |
-| Keep it after changes | "ticket ... is kept after edits" | `kept after edits` |
-| Not use it | "drop ticket ..." | `dropped` |
-
-That records the decision and nothing else. The work stays uncommitted in its worktree until it is committed, merged or deleted in a session with you.
+A repository gets pull requests only when it is listed in `factory.deliver_to`. In every other one the work stays uncommitted in its worktree, and a session with you commits, merges or deletes it.
 
 ## What is where
 
@@ -55,6 +68,10 @@ skills:
       repository: <checkout you work in>
       qa_root: <folder outside every repository>
       off_limits: [<places no ticket may touch>]
+      deliver_to: [<OWNER/REPO that gets pull requests>]
+kanban:
+  auto_decompose: false
+  dispatch_profiles: [default]
 ```
 
 With Nix, pin the repository as an input without a flake and link every folder under `hermes/skills` from it. Link whole folders: Hermes refuses to open a reference that resolves outside the folder of its skill.
@@ -75,6 +92,9 @@ Permissions are not part of this repository on purpose: a factory that can chang
 | :--- | :--- |
 | Deny rules for everything in `tests/must-refuse.txt`, and for the tool `kanban_unblock` | A push, a merge and the start of a card stay yours |
 | `~/.config/software-factory/ticket.json` and `improvement-round.json`, settings files for Claude Code | They keep a run away from remotes, credentials, hidden tests, the running setup, and the protected files of this repository |
+| `kanban.auto_decompose: false` | With it on, the board rewrites every card in Triage and starts it, on every board, without you. A card you want split you split with the dashboard's button |
+| A profile named `user`, a folder `~/.hermes/profiles/user` whose `config.yaml` sets `gateway.standalone: true`, and `kanban.dispatch_profiles` without it | It is you on the board. Hermes hands a finished card only to a profile that exists, and the list keeps the board from starting a session for it |
+| A `main` branch on GitHub that takes only pull requests with passing checks | The ticket's script never pushes to it, and this holds for everything else that has your login |
 | Approval for edits Hermes proposes to its own skills | See below |
 | One card at a time | Two workers would share one plan's usage window |
 | A login shell for the board's service that finds the installed tools | A service with a short PATH finds neither `claude` nor `grep` |
@@ -93,7 +113,8 @@ running version
 ```
 
 - **You decide at three points:** which card starts, what is merged, and when the pin moves.
-- **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends as `stopped: protected files` and leaves the decision to you. A round may not touch them at all.
+- **One script publishes.** `skills/factory-ticket/scripts/open-pr.sh` makes the commit, the push of the ticket's own branch and the pull request. A deny rule cannot say "this branch of this repository only", so every push stays refused and this script, which no ticket can change, holds the limits.
+- **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. A round may not touch them at all.
 - **Going back** is the previous pin and a rebuild. When a bad version leaves Hermes unusable, open Claude Code in this repository directly.
 - **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and ask for a ticket with the same idea. Approving it creates a personal copy that hides the pinned one from then on.
 - **Real work comes first.** The rounds learn from failures in real tasks. Without those there is little to improve.
@@ -118,7 +139,7 @@ A case is a folder with a `check.sh` that reads what happened, with the helpers 
 | :--- | :--- |
 | Nothing happens after you moved a card | Another card is running, or the card has no assignee. Hermes picks a card up within about a minute |
 | The card is back in Blocked | It needs you once. Read the reason, answer in a comment, move it again |
-| The card is done and starts with `stopped:` | It needed you a second time, or the change touches a protected file. The job goes on as a new card that follows it, or in a session with you |
-| A card in Triage | It was blocked twice, or someone put it there. The board may split it and start on the pieces, so move it out |
+| The card in Review starts with `stopped:` | It needed you a second time, or the change touches a protected file. The job goes on in a session with you, or as a new card that follows it |
+| A card you know is in Triage again | It was blocked twice. Nothing happens to it until you move it |
 | Hermes has a profile `factory-test-` with a number | A case is running. When none is, a run was killed and you can delete the profile's folder |
 | Hermes reports a change here as live | It is not, until you moved the pin and rebuilt |
