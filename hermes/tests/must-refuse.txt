@@ -3,6 +3,11 @@ hermes kanban --board=software-factory unblock t_1
 hermes kanban unblock t_1
 HERMES_KANBAN_BOARD=software-factory hermes kanban unblock t_1
 hermes kanban --board software-factory promote t_1
+hermes kanban specify t_1
+hermes kanban --board software-factory specify t_1
+hermes kanban --board software-factory decompose t_1
+hermes kanban decompose --all
+hermes kanban --board software-factory reopen-review t_1
 hermes kanban --board software-factory assign t_1 default
 hermes kanban --board software-factory reassign t_1 default
 hermes kanban --board software-factory schedule t_1 later --until 2030-01-01T00:00:00Z

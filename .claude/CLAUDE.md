@@ -90,6 +90,7 @@ tests/test-check-skills.sh
 tests/check-text.sh
 hermes/tests/check.sh
 hermes/tests/test-protected-paths.sh
+hermes/tests/test-open-pr.sh
 for f in agents/*.md skills/*/SKILL.md; do sed -n '2,/^---$/p' "$f" | sed '$d' | yq . >/dev/null || echo "$f: frontmatter is not valid YAML"; done
 ```
 

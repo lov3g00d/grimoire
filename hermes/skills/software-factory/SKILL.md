@@ -3,7 +3,7 @@ name: software-factory
 description: Factory mode and Tier 2 builds, with kit, holdout and retro.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   hermes:
     tags: [acceptance, delivery, verification]
     related_skills: [builder-delegation, herdr-agent-relay]
@@ -94,7 +94,7 @@ You carry lessons between runs. You do not judge or apply them.
 
 - **Trigger.** After a correction round or a defect found after acceptance, ask the builder for `/retro`, with its receipt and the "Fed back" line quoted. A blocked run is a kit or environment fault: record it on the card, no retro. A QA pane never runs a retro.
 - **Record.** Copy the receipt's "Knowledge" line, the proposed guard and any note or entry it names for retiring to the card. File no vault draft about something only the builder saw.
-- **Queue.** A guard the user does not decide on the spot is parked. List the repository's guard cards first. If one names the same guard, comment there and tell the user that the lesson came back. Otherwise create it unassigned with `--initial-status blocked` and a title that starts with `guard:`. Close it with `accepted: <commit>` or `declined: <reason>`.
+- **Queue.** A guard the user does not decide on the spot is parked. List the repository's guard cards first. If one names the same guard, comment there and tell the user that the lesson came back. Otherwise create it unassigned with `--triage` and a title that starts with `guard:`. Close it with `accepted: <commit>` or `declined: <reason>`.
 - **Before a run.** Tell the user which guards are open for the repository. Only those the user names enter the contract, by card id. `/brief` does the vault lookup, not you.
 - **Repeat.** Only a lesson that came back, or a proposal the user picked in an improvement round, leads to `/improve`, and only on the user's word. For a lesson that came back, pass card ids and note paths, never a summary, relay the eval case it shows to the user and pass the answer on as given. For a picked proposal follow `factory-improvement` instead.
 - **Close.** End the card's result with `rounds <n>; holdout caught <n>; retro <yes|no>; recalled <titles|none>; draft <title|none>; guard <proposed|added|declined|none>`. `holdout caught` counts cases that failed after your own review had accepted. `recalled` lists the entries the brief names under Context. At the tenth done card with these fields, tell the user what the hidden tests caught and how often a recalled entry was used, so that both can be kept, narrowed or dropped.

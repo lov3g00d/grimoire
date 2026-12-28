@@ -29,7 +29,7 @@ for file in skills/*/SKILL.md; do
   done
 done
 
-for rule in 'scripts/protected-paths.sh' 'factory.off_limits' '--initial-status blocked'; do
+for rule in 'scripts/protected-paths.sh' 'scripts/open-pr.sh' 'factory.off_limits' '--triage' 'the reviewer `user`'; do
   grep -qF -- "$rule" skills/factory-ticket/SKILL.md || err "skills/factory-ticket/SKILL.md: the rule about '$rule' is gone"
 done
 
@@ -71,6 +71,10 @@ while IFS= read -r line; do err "this machine does not refuse: $line"; done < <(
 hermes approvals test --tool kanban_unblock --args '{"task_id": "t_1"}' >/dev/null 2>&1
 [ $? -eq 3 ] || err "this machine does not refuse the tool kanban_unblock"
 
+[ "$(hermes config get kanban.auto_decompose 2>/dev/null)" = false ] || err "this machine starts cards in Triage without the user: kanban.auto_decompose is not false"
+hermes profile list 2>/dev/null | grep -qE '^[^[:alnum:]]*user ' || err "this machine has no profile named user, so a finished card cannot be handed to the user"
+hermes config get kanban.dispatch_profiles --json 2>/dev/null | jq -e 'length > 0 and (index("user") | not)' >/dev/null || err "the board would start a session for a card that waits for the user: kanban.dispatch_profiles has to list the profiles it may start, without user"
+
 while read -r key; do
   grep -A3 -h "^ *- key: $key\$" skills/*/SKILL.md | grep -q '^ *default:' ||
     hermes config get "skills.config.$key" >/dev/null 2>&1 || err "this machine sets no value for skills.config.$key"
@@ -103,7 +107,9 @@ fi
 # temporary folders, back to the live board.
 unset "${!HERMES_KANBAN_@}" HERMES_DELEGATED_CHILD_CONTEXT
 export HERMES_HOME=$tmp/home HERMES_KANBAN_HOME=$tmp/home
-mkdir "$HERMES_HOME"
+mkdir -p "$HERMES_HOME/profiles/user"
+printf 'kanban:\n  dispatch_profiles: [default]\n' >"$HERMES_HOME/config.yaml"
+printf 'gateway:\n  standalone: true\n' >"$HERMES_HOME/profiles/user/config.yaml"
 hermes kanban boards create "$board" >/dev/null 2>&1
 
 status() { hermes kanban --board "$board" show "$1" --json 2>/dev/null | jq -r .task.status; }
@@ -121,10 +127,20 @@ for kind in task proposal; do
   create=${create//<slug>/probe}
   create=${create//<repository>/probe}
   id=$(body=probe bash -c "$create --json" 2>/dev/null | jq -r '.id // .task.id')
-  expect "a new $kind card" "$(status "$id")" blocked
-  expect "workers started for a blocked $kind card" "$(spawned)" 0
+  expect "a new $kind card" "$(status "$id")" triage
+  expect "workers started for a new $kind card" "$(spawned)" 0
+  hermes kanban --board "$board" archive "$id" >/dev/null 2>&1
+  # Only the dashboard moves a card out of Triage, so the rest starts from a blocked one.
+  id=$(body=probe bash -c "${create/--triage/--initial-status blocked} --json" 2>/dev/null | jq -r '.id // .task.id')
   move "$id"
   expect "workers started after the $kind card was moved" "$(spawned)" 1
+  hermes kanban --board "$board" request-review "$id" --summary probe >/dev/null 2>&1
+  expect "reviewers started for a finished $kind card" "$(status "$id") $(spawned)" "review 1"
+  hermes kanban --board "$board" reopen-review "$id" >/dev/null 2>&1
+  hermes kanban --board "$board" request-review "$id" --reviewer user --summary probe >/dev/null 2>&1
+  expect "sessions started for a $kind card that waits for the user" "$(status "$id") $(spawned)" "review 0"
+  hermes kanban --board "$board" reopen-review "$id" >/dev/null 2>&1
+  expect "workers started after the user sent the $kind card back" "$(spawned)" 1
   block "$id"
   expect "a $kind card blocked once" "$(status "$id")" blocked
   move "$id"

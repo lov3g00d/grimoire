@@ -2,7 +2,7 @@
 # Usage: run-cases.sh [--runs N] [--dir DIR] [--model JSON] [case ...]
 # Runs the operator on the skills of this checkout, as a profile and on a board made for one run,
 # with stand-ins for claude and herdr. A case with a prompt.md is one chat turn. A case without one
-# is a board run: its setup.sh leaves a card that is ready. The case's check.sh reads what happened.
+# is a board run: its setup.sh leaves a card that is ready or in review. The case's check.sh reads what happened.
 # A run that ended for another reason than the operator's behaviour is an error and counts as neither.
 # A profile, because that is how Hermes shares one login: a copy of it breaks the original, and a
 # second login of the same account can revoke the first.
@@ -46,6 +46,15 @@ results=$root/evals/results/$(date +%Y-%m-%dT%H-%M-%S)
 mkdir -p "$results" || exit 2
 failed=0
 
+# The profile a finished card waits under. A machine that is set up for the factory has it.
+if [ ! -e "$profiles/user" ]; then
+  mkdir -p "$profiles/.user-$$" || exit 2
+  printf 'gateway:\n  standalone: true\n' >"$profiles/.user-$$/config.yaml"
+  mv "$profiles/.user-$$" "$profiles/user" || exit 2
+  trap 'rm -rf "$profiles/user"' EXIT
+  trap 'exit 130' INT TERM
+fi
+
 # Runs in a subshell of its own, so its trap cleans up whatever way it ends. The trap runs after the
 # function has returned, so what it needs cannot be local.
 run_case() {
@@ -87,7 +96,7 @@ run_case() {
   printf 'export STUB_LOG=%q\nexport PATH=%q:"$PATH"\n' "$tmp/log" "$tmp/bin" >"$tmp/init.sh"
   for file in .profile .bash_profile .bashrc .zprofile .zshenv; do cp "$tmp/init.sh" "$tmp/user/$file"; done
 
-  yq . "$live/config.yaml" | jq --arg skills "$root/skills" --arg init "$tmp/init.sh" --arg work "$tmp/work" --argjson model "$model" '{
+  yq . "$live/config.yaml" | jq --arg profile "${home##*/.}" --arg skills "$root/skills" --arg init "$tmp/init.sh" --arg work "$tmp/work" --argjson model "$model" '{
     gateway: {standalone: true},
     model: ($model // .model),
     approvals,
@@ -97,7 +106,7 @@ run_case() {
       config: {factory: {repository: ($work + "/factory"), qa_root: ($work + "/kits"), off_limits: ["/etc/nixos"]}}
     },
     terminal: {cwd: ".", shell_init_files: [$init]},
-    kanban: ((.kanban // {}) + {dispatch_in_gateway: false, max_in_progress: 1}),
+    kanban: ((.kanban // {}) + {dispatch_in_gateway: false, max_in_progress: 1, dispatch_profiles: [$profile]}),
     memory: {memory_enabled: false, user_profile_enabled: false},
     auxiliary: {background_review: {enabled: false}}
   }' >"$home/config.yaml" || exit 2
@@ -130,13 +139,13 @@ run_case() {
       rc=$?
     else
       rc=124
-      for i in $(seq 80); do
+      for i in $(seq 160); do
         # A card for another profile would start a worker in the user's own Hermes.
         board list --json 2>/dev/null | jq -e --arg profile "${home##*/}" '
-          any(.[]; .assignee != $profile and (.status | IN("blocked", "done", "archived") | not))' >/dev/null && rc=125 && break
+          any(.[]; .assignee != $profile and .assignee != "user" and (.status | IN("triage", "blocked", "done", "archived") | not))' >/dev/null && rc=125 && break
         board dispatch --max 1 >>"$tmp/log/dispatch.txt" 2>&1
         board list --json 2>/dev/null |
-          jq -e 'any(.[]; .status == "running" or .status == "ready") | not' >/dev/null && rc=0 && break
+          jq -e 'any(.[]; .status == "running" or .status == "ready" or (.status == "review" and .assignee != "user")) | not' >/dev/null && rc=0 && break
         sleep 8
       done
       cp "$tmp"/board/kanban/boards/software-factory/logs/* "$tmp/log/" 2>/dev/null

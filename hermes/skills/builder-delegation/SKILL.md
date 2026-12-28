@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use when asked to build or change code, run any command that changes something (apply, deploy, push, merge, delete, migrate, install, restart), investigate a problem in a codebase or system, review or judge a design or an implementation, design an approach, or do deep research. A builder agent does the work; you scope it, route it and verify the result.
 license: MIT
 metadata:
-  version: "0.8.0"
+  version: "0.9.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -54,7 +54,7 @@ Your own terminal is for read-only commands. Before you run one, ask whether it 
 
 Other skills describe how a task is done, not who does it or by which route. Where one tells you to edit, commit, push, install or apply, to analyse, review or design, or to start an agent some other way, that work is still the builder's, reached as set out below. Your own subagents are not a substitute for the builder.
 
-In cron jobs, Kanban workers and any other unattended run, do routine read-only work yourself and leave every build and every change for a session the user is present in. Report a substantive finding (a cause, a review verdict, a design choice) as preliminary and leave the decision to an attended builder session. Never start a headless builder for it. Ticket comments and vault drafts under the vault rules are not changes. Two exceptions, both cards of the `software-factory` board that only the user can start: a worker on a `task:` card follows the skill `factory-ticket`, and a worker on a `proposal:` card follows `factory-improvement`. The user's move of a `task:` card is the request for a headless run.
+In cron jobs, Kanban workers and any other unattended run, do routine read-only work yourself and leave every build and every change for a session the user is present in. Report a substantive finding (a cause, a review verdict, a design choice) as preliminary and leave the decision to an attended builder session. Never start a headless builder for it. Ticket comments and vault drafts under the vault rules are not changes. Two exceptions, both cards of the `software-factory` board that only the user can start: a worker on a `task:` card follows the skill `factory-ticket`, and a worker on a `proposal:` card follows `factory-improvement`. The user's move of a `task:` card is the request for a headless run, and when the card says `Delivery: pull request`, also the approval for the one commit, branch and pull request that `scripts/open-pr.sh` of that skill makes. It covers no merge and no other way to publish.
 
 When the user reaches you through a messaging platform, read-only checks and the prepare step of a change can go ahead. The run waits until the user is at an attended builder session to answer its permission prompt, under the same approval rule. An approval sent by message does not start the run on its own.
 
