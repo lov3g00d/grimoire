@@ -18,6 +18,20 @@ This part is optional. The Claude Code part neither needs it nor mentions it, an
 
 The last two loops wait on the board. Hermes writes the card in Blocked, and **you start it by moving it to Ready**. A comment alone starts nothing. The machine refuses Hermes the commands that move a waiting card. That a new card is created in Blocked is a rule in the text, tested by a case, and not a refusal.
 
+## When a ticket is done
+
+The report is a comment on the card. Read `Result:` first, since a card in Done can also be `not done` or `stopped`. `Checked:` shows each command before and after the work, `Changed:` names the files, the worktree and the branch to look at, and `Left:` says what is open and who decides.
+
+Then tell Hermes what you decided, with the card's id. It adds one word or phrase to the card:
+
+| You decided to | You say | On the card |
+| :--- | :--- | :--- |
+| Keep the work as it is | "keep ticket ..." | `kept` |
+| Keep it after changes | "ticket ... is kept after edits" | `kept after edits` |
+| Not use it | "drop ticket ..." | `dropped` |
+
+That records the decision and nothing else. The work stays uncommitted in its worktree until it is committed, merged or deleted in a session with you.
+
 ## What is where
 
 | Path | What it is |
