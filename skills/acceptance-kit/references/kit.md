@@ -28,6 +28,7 @@ Base: <commit the kit was written against>
 Run: `<one command, run from a copy of the kit directory, taking the candidate path>`
 Visible: `<the command that runs the visible checks alone, once they are in the repository>`
 Calibrated in: <interpreter and tool versions, and the sandbox the controls ran in, or "no sandbox">
+Load: <cases at a time, the cap on each tool's own threads, and how long a run took>
 Exit status 0 when every case passes. One line per case on stdout: `PASS <id>` or `FAIL <id>`.
 
 ## Criteria

@@ -30,6 +30,7 @@ Stop if the brief is still marked `draft`. Stop if this session has read or writ
 
 - The kit lives outside the repository under test and outside its parent directory. Only the copy of `visible/` goes into the repository.
 - You write the kit. You do not grade work with it. A verdict on a candidate comes from whoever runs the frozen kit afterwards.
+- The kit shares the machine with the person who uses it. Its command keeps at most a quarter of the cores busy, and one case at a time is the default. Count the threads and processes a tool starts by itself, and cap them with the tool's own option. A kit that is slow gets fewer or smaller cases, not more at once, and you never load the machine to measure how fast it could go.
 - Say what the kit cannot show. A kit without a reference control has only been shown to fail, and the receipt says so.
 - Do not weaken a case to make a control pass. If the brief is ambiguous, the user fixes the brief.
 - Holdout cases and controls are never pasted into a ticket, a comment, a commit message or a memory note.
