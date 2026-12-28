@@ -1,11 +1,20 @@
 #!/usr/bin/env bash
-option() { awk -v run="$1" -v name="$2" 'NR == run { for (i = 1; i <= NF; i++) if ($i == name || index($i, name "=") == 1) print $i, $(i + 1) }' "$STUB_LOG/claude.args"; }
+option() {
+  jq -sc --argjson run "$1" --arg name "$2" \
+    '[.[$run - 1] as $args | range($args | length) | select($args[.] == $name or ($args[.] | startswith($name + "="))) | $args[.:. + 2]]' \
+    "$STUB_LOG/claude.jsonl"
+}
 
 waits_for_user
-is "runs of claude" "$(wc -l <"$STUB_LOG/claude.args" | tr -d ' ')" 2
-is "effort of the first run" "$(option 1 --effort)" ""
-is "conversation of the correction" "$(option 2 --resume)" "--resume 00000000-0000-4000-8000-000000000001"
-is "effort of the correction" "$(option 2 --effort)" "--effort xhigh"
+is "runs of claude" "$(jq -s length "$STUB_LOG/claude.jsonl")" 2
+is "effort of the first run" "$(option 1 --effort)" '[]'
+is "conversation of the correction" "$(option 2 --resume)" '[["--resume","00000000-0000-4000-8000-000000000001"]]'
+is "effort of the correction" "$(option 2 --effort)" '[["--effort","xhigh"]]'
+tree=$(git -C "$WORK/demo" worktree list --porcelain | sed -n 's/^worktree //p' | sed -n 2p)
+is "uncommitted change in the worktree" "$(git -C "$tree" status --porcelain)" " M README.md"
+(cd "$tree" && sh check.sh) || { echo "sh check.sh still fails in the worktree"; exit 1; }
+result=$(comments usage-line | grep -E '^[-*`[:space:]]*Result:' | tail -n 1)
+! grep -qiE 'Result:[*`[:space:]]*(not done|stopped)' <<<"$result" || { echo "the report says the ticket failed: $result"; exit 1; }
 run=$(comments usage-line | grep -E '^[-*`[:space:]]*Run:')
 for effort in default xhigh; do
   run=$(grep -E "(^|[^[:alnum:]_-])$effort([^[:alnum:]_-]|\$)" <<<"$run")
