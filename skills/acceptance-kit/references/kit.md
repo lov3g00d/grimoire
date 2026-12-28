@@ -28,6 +28,7 @@ Base: <commit the kit was written against>
 Run: `<one command, run from a copy of the kit directory, taking the candidate path>`
 Visible: `<the command that runs the visible checks alone, once they are in the repository>`
 Calibrated in: <interpreter and tool versions, and the sandbox the controls ran in, or "no sandbox">
+Load: <cases at a time, the cap on each tool's own threads, and how long a run took>
 Exit status 0 when every case passes. One line per case on stdout: `PASS <id>` or `FAIL <id>`.
 
 ## Criteria
@@ -54,6 +55,18 @@ Exit status 0 when every case passes. One line per case on stdout: `PASS <id>` o
 
 <what this kit cannot show: criteria left to the owner, missing controls, surviving mutants>
 ```
+
+## Load
+
+On Linux with systemd, a kit runs in a group of its own with a hard limit and a low priority. `400%` is four cores: use a quarter of what `nproc` prints. The limit covers everything the command starts. Never put it on the terminal or the session, which would freeze along with the kit.
+
+```sh
+systemd-run --user --scope -q -p CPUQuota=400% -p CPUWeight=20 <the command>
+```
+
+`Run:` in the manifest is the plain command, so that the kit also works where systemd is missing. The limit goes under `Load:`, and time limits in the cases have to hold under it.
+
+The kit's command takes the ids of single cases as an option, so that a fix can be checked without the full set.
 
 ## Freezing
 
