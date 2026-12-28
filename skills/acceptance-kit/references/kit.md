@@ -56,6 +56,18 @@ Exit status 0 when every case passes. One line per case on stdout: `PASS <id>` o
 <what this kit cannot show: criteria left to the owner, missing controls, surviving mutants>
 ```
 
+## Load
+
+On Linux with systemd, a kit runs in a group of its own with a hard limit and a low priority. `400%` is four cores: use a quarter of what `nproc` prints. The limit covers everything the command starts. Never put it on the terminal or the session, which would freeze along with the kit.
+
+```sh
+systemd-run --user --scope -q -p CPUQuota=400% -p CPUWeight=20 <the command>
+```
+
+`Run:` in the manifest is the plain command, so that the kit also works where systemd is missing. The limit goes under `Load:`, and time limits in the cases have to hold under it.
+
+The kit's command takes the ids of single cases as an option, so that a fix can be checked without the full set.
+
 ## Freezing
 
 Record the freeze where the builder cannot change it: on the ticket, or with the user. Whoever runs the kit later takes the recorded value from the user. The receipt beside the kit also holds it, as a fallback that catches an accident and not tampering. The value never comes from inside the kit directory.
