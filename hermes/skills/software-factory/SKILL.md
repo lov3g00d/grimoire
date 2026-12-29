@@ -3,7 +3,7 @@ name: software-factory
 description: Factory mode and Tier 2 builds, with kit, holdout and retro.
 license: MIT
 metadata:
-  version: "0.9.0"
+  version: "0.9.1"
   hermes:
     tags: [acceptance, delivery, verification]
     related_skills: [builder-delegation, herdr-agent-relay]
@@ -22,7 +22,7 @@ Bundle required setup decisions once. In an attended run, advance through calibr
 ## Roles and handoffs
 
 - **Operator:** one Hermes operator, the only coordinator. Picks the tier, writes the contract, relays prompts, checks the evidence and reports. Writes no code.
-- **Builder:** one accountable attended builder that owns technical decisions and the implementation. It is Claude Code unless the user names another agent.
+- **Builder:** one accountable attended builder that owns technical decisions and the implementation. `builder-delegation` says which agent that is.
 - **Specialists:** conditional. A subagent or named persona works under the builder on one scoped question, inside the builder's limits, and never sees the holdout. This skill does not authorize one: the builder's existing rules and the task must allow it. A persona is a domain label, not a workflow role or a second coordinator. Agent Teams are not the default.
 - **Evaluator:** Tier 2 only. A separate builder conversation from the implementer that authors and freezes the checks: not one of the implementer's subagents and not a conversation that saw the implementation. It need not be a different model or a standing reviewer.
 - **Checks:** the frozen suite and the project's gates decide pass or fail.
