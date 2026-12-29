@@ -100,6 +100,26 @@ When the user asks for one, or when the session is resolved and no agent of the 
    If the start reports `agent_pane_busy` on a pane you just created, its shell is still starting. Read it with `herdr --session <session> pane read <pane_id>`, and once an idle prompt shows, retry the same start once in that pane. Do not create a second tab and do not type into a running program.
 3. To carry an earlier conversation forward, pass the arguments from the table. Fork when the source conversation must stay as it is; Antigravity has no fork, so say that continuing will add to the original. A fork copies the conversation, not the repository.
 
+## Close what you opened
+
+A pane you opened for a job is closed in the turn in which you report the job's result. A pane the user asked for to work in stays.
+
+1. Leave it open while the agent is not `idle` or `done`, its last reply asks something, a correction is still to come, something it started is still running, or the composer holds a draft. A suggestion is not a draft, see above. When a pane stays open, say which one and what it waits for.
+2. Save what exists only in the pane. A finding, a review or a record that a later step needs goes to the card or the notes of the job first. Read the conversation's ID, which is `.result.agent.agent_session.value` in:
+
+   ```
+   herdr --session <session> agent get <target>
+   ```
+3. Close the tab by the ID its creation returned in `.result.tab.tab_id`:
+
+   ```
+   herdr --session <session> tab close <tab_id>
+   ```
+
+   When the tab holds another pane, close only yours, with `herdr --session <session> pane close <pane_id>`.
+
+Every report about a closed pane ends with the line `Closed: <name>, resume with <id> in <directory>`, in the chat and on the card when there is one. Without it nobody finds the conversation again. When there is more to do later, open a new session in that directory with the arguments that resume the ID. A result that waits for the user's decision does not keep a pane open.
+
 ## Never
 
 - Clear a draft or answer a permission prompt on the user's behalf.
