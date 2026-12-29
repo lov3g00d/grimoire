@@ -40,7 +40,7 @@ Take the first rule that applies:
 
 - List the agents of the resolved session with `herdr --session <session> agent list`. Each entry has its kind in `agent`, its state in `agent_status` and its directory in `cwd`. Targets are a pane ID such as `w1:p1` or a unique agent name. Parse IDs from the JSON, never from examples or sidebar order.
 - Route only to a project or named agent the request identifies. A repository name is enough when exactly one agent of the requested kind matches that checkout. When the request names no kind and one agent of any kind matches, use it. With several candidates, ask which one. Never route by the focused or last-used pane, and never to your own pane.
-- Confirm the target with `herdr --session <session> agent get <target>`: the agent kind, its working directory and its status.
+- Confirm the target with `herdr --session <session> agent get <target>`: the agent kind, its working directory and its status. What its conversation is about shows in `terminal_title_stripped` and in the visible pane.
 
 ## Prompt a running agent
 
@@ -73,7 +73,7 @@ Take the first rule that applies:
 
 ## Open a new session
 
-When the user asks for one, or when the session is resolved and no agent of the requested kind is in the repository, or the only one there is busy and the job is a read-only question. Say which pane you opened.
+When the user asks for one, or when the session is resolved and no agent of the requested kind is in the repository, or the job is a read-only question and the only one there is busy or in a conversation about something else. Say which pane you opened.
 
 1. Pick the workspace: the one the user names, otherwise the one an agent in that repository already uses, your own pane included. Create a tab there without taking focus:
 

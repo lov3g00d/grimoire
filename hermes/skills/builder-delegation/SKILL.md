@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.10.0"
+  version: "0.10.1"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -121,11 +121,11 @@ Ask in plain words in the prompt, and add the agent's one-turn keyword where the
 
 ## Choosing the agent and the route
 
-The user keeps long-lived agent sessions in Herdr, grouped into named Herdr sessions. A running session already knows the project, so prefer it over a cold start.
+The user keeps long-lived agent sessions in Herdr, grouped into named Herdr sessions. A running conversation is for its own subject. Use it for the work it is on, for a follow-up, and while it is still empty. A read-only question about something else gets a session of its own in the same directory, also when the running agent is idle: in the running conversation it would mix two subjects and have all of it reread for a short answer. When you cannot tell whether the question belongs to it, it does.
 
 1. Pick the agent: the one the user names, otherwise the one already running in the repository, otherwise the one in `factory.builder`. A different model family finds partly different errors; if the agent runs on yours, say so in the report.
 2. Resolve the Herdr session, find the agent and prompt it by following the `herdr-agent-relay` skill. For a build, send the steps as prompts ("plan only, change nothing", then "the operator has reviewed the plan, the user has not: make the file edits in this checkout only, do not commit, and list any command that changes state instead of running it").
-3. When the session is resolved and a successful listing shows no agent of that kind in the repository, open one as that skill sets out and prompt it. A read-only question does not wait for a busy agent: open a session of its own for it. Go headless only when the user asks for it: load `references/headless.md` with `skill_view` and follow it.
+3. When the session is resolved and a successful listing shows no agent of that kind in the repository, open one as that skill sets out and prompt it. A read-only question that does not belong to the running conversation, or that finds the agent busy, gets its own session the same way, closed once you have reported the answer. Go headless only when the user asks for it: load `references/headless.md` with `skill_view` and follow it.
 4. When no builder can be reached, say so and leave the question or task open. Never answer in the builder's place.
 
 ## The factory's own source
