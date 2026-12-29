@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.10.0"
+  version: "0.10.1"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]

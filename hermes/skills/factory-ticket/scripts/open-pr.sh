@@ -60,6 +60,13 @@ case $(git rev-list --count "${published:-$start}..HEAD") in
   *) refuse "the branch has more than one unpublished commit" ;;
 esac
 
+# The commit can hold more than the names: it may be older than this call, or take in what was already staged.
+while IFS= read -r -d '' path; do
+  for file in "$@"; do [ "$file" != "$path" ] || continue 2; done
+  refuse "the branch changes $path, which you did not name"
+done < <(git diff --no-renames --ignore-submodules=none --name-only -z "${published:-$start}" HEAD)
+wait $! || broken "the outgoing files could not be listed"
+
 git -c core.hooksPath=/dev/null push --quiet "git@github.com:$repo.git" "HEAD:refs/heads/$branch" || broken "the push of $branch"
 url=$(gh pr list --repo "$repo" --head "$branch" --state open --json url --jq '.[0].url // empty') || broken "the list of pull requests"
 [ -n "$url" ] || url=$(gh pr create --repo "$repo" --base "$base" --head "$branch" --title "$title" --body "$body") ||
