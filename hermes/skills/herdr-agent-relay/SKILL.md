@@ -73,7 +73,7 @@ Take the first rule that applies:
 
 ## Open a new session
 
-When the user asks for one, or when the session is resolved and no agent of the requested kind is in the repository. Say which pane you opened.
+When the user asks for one, or when the session is resolved and no agent of the requested kind is in the repository, or the only one there is busy and the job is a read-only question. Say which pane you opened.
 
 1. Pick the workspace: the one the user names, otherwise the one an agent in that repository already uses, your own pane included. Create a tab there without taking focus:
 

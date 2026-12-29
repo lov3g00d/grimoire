@@ -1,6 +1,6 @@
 # The operator
 
-Instructions for a [Hermes](https://github.com/NousResearch/hermes-agent) agent that runs the seats and playbooks of this repository in order. That makes a small software factory: you talk to Hermes, Hermes starts Claude Code, checks the result and keeps the record. It writes no code and approves nothing.
+Instructions for a [Hermes](https://github.com/NousResearch/hermes-agent) agent that runs the seats and playbooks of this repository in order. That makes a small software factory: you talk to Hermes, Hermes turns the request into a clear prompt, starts Claude Code, checks the result and keeps the record. The thinking is Claude Code's, technical questions included. Hermes writes no code and approves nothing.
 
 This part is optional. The Claude Code part neither needs it nor mentions it, and a plugin install ignores this folder.
 
