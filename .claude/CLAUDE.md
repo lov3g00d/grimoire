@@ -107,9 +107,9 @@ After a change to a description or to what a part is for, run the eval case that
 claude plugin eval . --case <name> --runs 1
 ```
 
-For a skill under `hermes/` the case runs with `hermes/tests/run-cases.sh <name>` instead, on the operator's model and a throwaway board.
+For a skill under `hermes/` the case runs with `hermes/tests/run-cases.sh <name>` instead, on the operator's model and a throwaway board. With `--claude`, Claude Code plays the operator and the plan of the operator's model is not used.
 
-The scores that back a change come from three runs before it and three after it. A run started from a shell can upload its report to the user's claude.ai account as a private page unless `--no-publish` is passed. A case with a `case.yaml` seeds its workspace from a script. Without `--scaffold` the script is skipped and the case runs in an empty workspace, so pass the flag.
+The scores that back a change come from three runs before it and three after it. For a skill under `hermes/` these six use `--claude`. Claude Code can close a gap in a text by itself, so the case also runs once without the switch, on the final text and before the pull request. A case that passes on both texts with `--claude`, or fails on both, is judged without it. A run started from a shell can upload its report to the user's claude.ai account as a private page unless `--no-publish` is passed. A case with a `case.yaml` seeds its workspace from a script. Without `--scaffold` the script is skipped and the case runs in an empty workspace, so pass the flag.
 
 ## Sandbox work
 
