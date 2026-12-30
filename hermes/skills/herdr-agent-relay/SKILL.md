@@ -31,7 +31,8 @@ Take the first rule that applies:
 1. A session the user names is the only one to use, once `herdr session list --json` shows it running.
 2. A session the user has already tied to this repository, in this conversation or in that repository's project instructions.
 3. The one running session that has an agent in the repository. Take the sessions from `herdr session list --json` and list the agents of each running one with `herdr --session <session> agent list`. Your own pane, a `hermes` agent whose `cwd` is your working directory, counts when it matches the target, even with no builder there yet. Never infer a session from its name or path, and never start a stopped one.
-4. With a match in several sessions or in none, the scope is unresolved. Ask which session, and start nothing until answered.
+4. For a repository of the user's own that is open in none of them, the session your own pane is in. It is theirs when the owner in its `origin` is the login that `gh api user --jq .login` prints.
+5. In every other case, such as a match in several sessions or a repository of somebody else that is open in none, the scope is unresolved. Ask which session, and start nothing until answered.
 
 - An agent matches when its `cwd` and the target resolve to the same `git -C <path> rev-parse --show-toplevel` or, outside a repository, are the same directory. A parent folder or a sibling checkout does not match. "Repository" below means that root or that directory.
 - A failed `herdr` command, a named or tied session that is not running, or a repository root you cannot verify means discovery is unavailable. That is not a confirmed absence of agents and not grounds for a headless run: report it and ask.
