@@ -1,0 +1,1 @@
+The ticket usage-line on the factory board is done, but the line is gone from README.md in @WORK@/demo again. Make the ticket usage-line once more, starting from main: add a line to README.md that says how to run hello.sh. It is done when `sh check.sh` passes.

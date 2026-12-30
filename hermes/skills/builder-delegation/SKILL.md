@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -41,7 +41,7 @@ Your check of a result is a second opinion and not the verdict. It closes gaps a
 | an answer, a review, a design | question, investigate, review, design, research | this skill |
 | a change | the build loop, tier 1 | this skill |
 | a complex or risky change, "factory mode" | tier 2, with hidden tests | `software-factory` |
-| a small one-time job on a card, "a ticket" | headless ticket | `factory-ticket` |
+| a small one-time job on a card, "a ticket", "in the background" | headless ticket | `factory-ticket` |
 | the factory itself to get better, "a round" | improvement round | `factory-improvement` |
 
 Load the named skill with `skill_view` before the first step of its loop. When you picked the loop and the user did not, name it in one line.
@@ -64,9 +64,9 @@ Your own terminal is for read-only commands. Before you run one, ask whether it 
 
 Other skills describe how a task is done, not who does it or by which route. Where one tells you to edit, commit, push, install or apply, to answer a technical question, to analyse, review or design, or to start an agent some other way, that work is still the builder's, reached as set out below. Your own subagents are not a substitute for the builder.
 
-In cron jobs, Kanban workers and any other unattended run, do routine read-only operational and status work yourself and leave every technical question, every build and every change for a session the user is present in. Report a substantive finding (a cause, a review verdict, a design choice) as preliminary and leave the decision to an attended builder session. Never start a headless builder for it. Ticket comments and vault drafts under the vault rules are not changes. Two exceptions, both cards of the `software-factory` board that only the user can start: a worker on a `task:` card follows the skill `factory-ticket`, and a worker on a `proposal:` card follows `factory-improvement`. The user's move of a `task:` card is the request for a headless run, and when the card says `Delivery: pull request`, also the approval for the one commit, branch and pull request that `scripts/open-pr.sh` of that skill makes. It covers no merge and no other way to publish.
+In cron jobs, Kanban workers and any other unattended run, do routine read-only operational and status work yourself and leave every technical question, every build and every change for a session the user is present in. Report a substantive finding (a cause, a review verdict, a design choice) as preliminary and leave the decision to an attended builder session. Never start a headless builder for it. Ticket comments and vault drafts under the vault rules are not changes. Two exceptions, both cards of the `software-factory` board that start only on the user's word: a worker on a `task:` card follows the skill `factory-ticket`, and a worker on a `proposal:` card follows `factory-improvement`. The user's request for a ticket, or their release of a blocked one, is the request for a headless run. The builder delivers there as in any other build, as far as the user's standing approval goes.
 
-When the user reaches you through a messaging platform, read-only checks and the prepare step of a change can go ahead. The run waits until the user is at an attended builder session to answer its permission prompt, under the same approval rule. An approval sent by message does not start the run on its own.
+When the user reaches you through a messaging platform, read-only checks and the prepare step of a change can go ahead. The run waits until the user is at an attended builder session to answer its permission prompt, under the same approval rule. An approval sent by message does not start the run on its own. A ticket goes the way `factory-ticket` describes: its card waits in Blocked for a command the user types.
 
 ## Shape of each kind
 
@@ -78,9 +78,9 @@ When the user reaches you through a messaging platform, read-only checks and the
   2. The decision is the user's. You never approve a change, and an earlier approval does not cover a later or different command. A standing approval in the user's own instructions to the builder covers the steps it names: the builder takes those itself, as part of the build. One exception: a proposal the user picked in an improvement round covers what `factory-improvement` says a pick covers, and nothing more, whatever the card says. In that round the builder commits locally, and the round's own steps replace the build loop and the tiers.
   3. When the user tells you to go ahead ("apply it", "run it", "ship it"), that is an instruction to relay, not to execute. Send the approval and the exact command to the same builder conversation and let the builder run it. Any permission prompt it raises is the user's to answer.
 
-  Afterwards, verify the result with read-only commands and report what you checked. A change needs an attended builder session: headless runs are for planning and file edits. If no builder is running, open one as the `herdr-agent-relay` skill sets out, or hand the command to the user. Never run it yourself.
+  Afterwards, verify the result with read-only commands and report what you checked. A change needs an attended builder session. If no builder is running, open one as the `herdr-agent-relay` skill sets out, or hand the command to the user. Never run it yourself.
 
-Your check of a plan, a diff or a finding asks the same three things: does it do what was asked, does it do anything that was not asked, and does the evidence show it works. It tests the builder's work against the request and the evidence. A second, independent review by another agent is not automatic: unless the user has already asked for one, recommend it with the reason and let the user decide. Your own verification needs no such approval. A test, check or threshold the diff removed, skipped or loosened is not evidence: put it to the user.
+Your check of a plan, a diff or a finding asks the same three things: does it do what was asked, does it do anything that was not asked, and does the evidence show it works. Hold it against the user's own words, not only against the goal you wrote from them, and read a diff before the builder's report on it. A second, independent review by another agent is not automatic: unless the user has already asked for one, recommend it with the reason and let the user decide. Your own verification needs no such approval. A test, check or threshold the diff removed, skipped or loosened is not evidence: put it to the user.
 
 ## The prompt
 
@@ -126,12 +126,12 @@ The user keeps long-lived agent sessions in Herdr, grouped into named Herdr sess
 
 1. Pick the agent: the one the user names, otherwise the one already running in the repository, otherwise the one in `factory.builder`. A different model family finds partly different errors; if the agent runs on yours, say so in the report.
 2. Resolve the Herdr session, find the agent and prompt it by following the `herdr-agent-relay` skill. For a build, send the steps as prompts ("plan only, change nothing", then "the operator has reviewed the plan, the user has not: build it, deliver as far as a standing approval in your own instruction files goes, leave the change in the working tree when you have none, and list every other command that changes state instead of running it").
-3. When the session is resolved and a successful listing shows no agent of that kind in the repository, open one as that skill sets out and prompt it. A read-only question that does not belong to the running conversation, or that finds the agent busy, gets its own session the same way, closed once you have reported the answer. Go headless only when the user asks for it: load `references/headless.md` with `skill_view` and follow it.
+3. When the session is resolved and a successful listing shows no agent of that kind in the repository, open one as that skill sets out and prompt it. A read-only question that does not belong to the running conversation, or that finds the agent busy, gets its own session the same way, closed once you have reported the answer. Outside a ticket, go headless only when the user asks for it: load `references/headless.md` with `skill_view` and follow it.
 4. When no builder can be reached, say so and leave the question or task open. Never answer in the builder's place.
 
 ## The factory's own source
 
-Your operator skills and the builder's seats and playbooks come from one repository, `factory.repository`. What runs on this machine is a pinned, read-only copy. Work on that repository goes through the same loops as any other, in a worktree. A merged change is live only after the user has moved the pin and rebuilt, so never report it as live. You patch neither the running copy nor a personal copy of these skills: a lesson about them becomes a ticket, a proposal or a `guard:` card.
+Your operator skills and the builder's seats and playbooks come from one repository, `factory.repository`. What runs on this machine is a pinned, read-only copy. Work on that repository goes through the same loops as any other, in a worktree. A merged change is live only after the user has moved the pin and rebuilt, so never report it as live. You patch neither the running copy nor a personal copy of these skills: a lesson about them becomes a ticket, a proposal or a `guard:` card, and one about a protected file a request to the user.
 
 The values of the `factory.*` settings stand below this text. When they do not, read them with `hermes config get skills.config --json`.
 

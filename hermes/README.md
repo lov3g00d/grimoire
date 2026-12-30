@@ -11,25 +11,26 @@ This part is optional. The Claude Code part neither needs it nor mentions it, an
 | An answer, a review, a design | the question | `builder-delegation` | in a pane you can watch |
 | A change | the change, and how you will know it is done | `builder-delegation` | in a pane |
 | A risky or complex change | the same, and "factory mode" | `software-factory` | in panes, with hidden tests written by a separate session |
-| A small one-time job | "make a ticket for ..." | `factory-ticket` | headless, one run, then a review by Hermes |
+| A small one-time job in the background | "make a ticket for ...", or "do this in the background: ..." | `factory-ticket` | headless, with a window you can watch, then a review by Hermes |
 | A better factory | "start an improvement round" | `factory-improvement` | in panes, with a test before and after |
 
 `herdr-agent-relay` is how Hermes opens and prompts the panes, in [Herdr](https://github.com/herdrdev/herdr).
 
-In a pane, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. In factory mode nothing is committed before the hidden tests have passed. An improvement round ends with local commits on its own branch, whatever the standing approval says.
+A ticket is the second row in the background: the same Claude Code, prompt, rules and check, with a card in place of the pane. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. In factory mode nothing is committed before the hidden tests have passed. An improvement round ends with local commits on its own branch, whatever the standing approval says.
 
-The last two loops wait on the board. Hermes writes the card in Triage, and **you start it by moving it to Ready**. A comment alone starts nothing. The machine refuses Hermes the commands that move a waiting card. That a new card is created in Triage is a rule in the text, tested by a case, and not a refusal.
+The last two loops run on the board. **A ticket you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas and proposals for an improvement round wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
 
 ## The board
 
 | Column | What it means | Who moves the card on |
 | :--- | :--- | :--- |
-| Triage | New, and waiting for your approval | you, to To do or Ready |
-| To do, Ready | Approved. It starts within about a minute, one card at a time | the board |
+| Triage | An idea of Hermes. Nothing happens until you ask for it | Hermes, with a new card. A proposal you move to Ready yourself |
+| Ready | It starts within about a minute, one card at a time | the board |
 | In progress | Claude Code works on it, or Hermes reviews it | Hermes |
 | Review, assigned to Hermes's profile | Finished, and about to be reviewed by a second model | the board |
 | Review, assigned to `user` | **Yours:** a pull request or local work, with the review on the card | you |
-| Blocked | **Yours:** one question in the middle of the work | you, after you answered in a comment |
+| Scheduled | A usage limit was reached. It goes on after the reset, and no message tells you | the board |
+| Blocked | **Yours:** a ticket that waits for your go, one question in the middle of the work, or a run that crashed or ran past its 2 hours twice in a row | you, with `/kanban unblock <id> --reason "<your answer>"`, or `"go"` |
 | Done | Merged or accepted | |
 | Archived | Dropped | |
 
@@ -37,22 +38,24 @@ Claude Code writes the change and Hermes reviews it in a session of its own, so 
 
 ## When a ticket is done
 
-It waits in Review under `user`. The summary holds the result and the link to the pull request. Two comments hold the rest: the report, where `Result:` can also say `not done` or `stopped` and `Left:` says what is open, and the review, which starts with `Review:`.
+It waits in Review under `user`, and you get a message with the link to the pull request and the result. An earlier message that says `In review, do not merge yet` asks nothing of you. Two comments hold the rest: the report, where `Result:` can also say `not done` or `stopped` and `Left:` says what is open, and the review, which starts with `Review:`.
 
 | You want to | You do |
 | :--- | :--- |
-| Keep the work | merge the pull request, then move the card to Done or tell Hermes "ticket ... is merged" |
-| Have it changed | write what to change as a comment, then move the card back to Ready. The same branch and pull request get one more commit |
+| Keep the work | merge the pull request, then tell Hermes "ticket ... is merged". It closes the card and removes the worktree |
+| Have it changed | type `/kanban reopen-review <id> --reason "<what to change>"`, in words: with a link to the pull request in it the card stands still for a day. The same branch and pull request get one more commit |
 | Not use it | close the pull request, then archive the card or tell Hermes "drop ticket ..." and why |
 
-A repository gets pull requests only when it is listed in `factory.deliver_to`. In every other one the work stays uncommitted in its worktree, and a session with you commits, merges or deletes it.
+Where your standing approval does not cover the push, the work stays in its worktree and the message says so. Your yes is `/kanban reopen-review <id> --reason "go, push it"`.
+
+Tickets are for your own repositories. Work in anybody else's belongs in a pane.
 
 ## What is where
 
 | Path | What it is |
 | :--- | :--- |
 | `skills/` | What Hermes reads |
-| `evals/` | One folder per behaviour that has to hold, such as "a ticket waits for the user" |
+| `evals/` | One folder per behaviour that has to hold, such as "a request at the desk starts a card" |
 | `tests/check.sh` | Checks the text, this machine's rules and the board, without a model |
 | `tests/run-cases.sh` | Runs the behaviour cases with the real model on a throwaway board |
 | `tests/must-refuse.txt` | Commands the machine has to refuse |
@@ -70,7 +73,6 @@ skills:
       repository: <checkout you work in>
       qa_root: <folder outside every repository>
       off_limits: [<places no ticket may touch>]
-      deliver_to: [<OWNER/REPO that gets pull requests>]
 kanban:
   auto_decompose: false
   dispatch_profiles: [default]
@@ -92,14 +94,36 @@ Permissions are not part of this repository on purpose: a factory that can chang
 
 | The machine provides | Why |
 | :--- | :--- |
-| Deny rules for everything in `tests/must-refuse.txt`, and for the tool `kanban_unblock` | A push, a merge and the start of a card stay yours |
-| `~/.config/software-factory/ticket.json` and `improvement-round.json`, settings files for Claude Code | They keep a run away from remotes, credentials, hidden tests, the running setup, and the protected files of this repository |
+| Deny rules for everything in `tests/must-refuse.txt`, and for the tool `kanban_unblock` | Hermes pushes nothing, merges nothing and releases no waiting card |
+| `~/.config/software-factory/ticket.json` and `improvement-round.json`, settings files for Claude Code | They keep a run away from key files, hidden tests, the running setup and the protected files of this repository. A ticket is also kept from merges, tags and releases, and a round from every remote |
+| An `env` block in `ticket.json` that lets git push without a window, see below | Nobody is there to unlock a key |
 | `kanban.auto_decompose: false` | With it on, the board rewrites every card in Triage and starts it, on every board, without you. A card you want split you split with the dashboard's button |
 | A profile named `user`, a folder `~/.hermes/profiles/user` whose `config.yaml` sets `gateway.standalone: true`, and `kanban.dispatch_profiles` without it | It is you on the board. Hermes hands a finished card only to a profile that exists, and the list keeps the board from starting a session for it |
-| A `main` branch on GitHub that takes only pull requests with passing checks | The ticket's script never pushes to it, and this holds for everything else that has your login |
+| A default branch on GitHub that takes only pull requests with passing checks, in every repository where tickets run | It holds for everything that has your login, and a background run has it |
 | Approval for edits Hermes proposes to its own skills | See below |
 | One card at a time | Two workers would share one plan's usage window |
-| A login shell for the board's service that finds the installed tools | A service with a short PATH finds neither `claude` nor `grep` |
+| `FACTORY_CHAT_ID=<your chat>` in Hermes's `.env`, for the Telegram bot | A card writes to you there. Hermes keeps `TELEGRAM_HOME_CHANNEL` away from the shell a skill uses, so that name does not work |
+| `software-factory` as the current board, `hermes kanban boards switch software-factory` | A bare `/kanban unblock <id>` looks only there |
+| A login shell for the board's service that finds the installed tools, `systemd-inhibit`, `uuidgen`, `jq` and `herdr` among them | A service with a short PATH finds neither `claude` nor `grep` |
+
+Git takes settings from the environment. With these a background run signs nothing and pushes with the login of `gh`. Only your own repositories get that login. A push to any other fails at once, without a window that asks for a password:
+
+```json
+"env": {
+  "GIT_ASKPASS": "false",
+  "GIT_CONFIG_COUNT": "5",
+  "GIT_CONFIG_KEY_0": "commit.gpgSign",
+  "GIT_CONFIG_VALUE_0": "false",
+  "GIT_CONFIG_KEY_1": "url.https://github.com/<you>/.insteadOf",
+  "GIT_CONFIG_VALUE_1": "git@github.com:<you>/",
+  "GIT_CONFIG_KEY_2": "credential.https://github.com/<you>.helper",
+  "GIT_CONFIG_VALUE_2": "!gh auth git-credential",
+  "GIT_CONFIG_KEY_3": "core.sshCommand",
+  "GIT_CONFIG_VALUE_3": "false",
+  "GIT_CONFIG_KEY_4": "tag.gpgSign",
+  "GIT_CONFIG_VALUE_4": "false"
+}
+```
 
 ## How it works on itself
 
@@ -114,18 +138,18 @@ running version
   -> that becomes the running version
 ```
 
-- **You decide at three points:** which card starts, what is merged, and when the pin moves.
-- **One script publishes a ticket.** `skills/factory-ticket/scripts/open-pr.sh` makes the commit, the push of the ticket's own branch and the pull request. A deny rule cannot say "this branch of this repository only", so every push stays refused and this script, which no ticket can change, holds the limits.
-- **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. A round may not touch them at all.
+- **You decide at three points:** what is asked for, what is merged, and when the pin moves.
+- **Claude Code publishes its own work**, in a pane and in the background alike, as far as your standing approval goes. Hermes publishes nothing: the machine refuses it every push.
+- **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. Such a change is a pull request of its own, merged before the text it judges. A round may not touch them at all.
 - **Going back** is the previous pin and a rebuild that does not move it again. It holds until the next update, so revert the change here too. When a bad version leaves Hermes unusable, open Claude Code in this repository directly.
-- **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and ask for a ticket with the same idea. Approving it creates a personal copy that hides the pinned one from then on.
+- **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and make the same change in a session with Claude Code: only `herdr-agent-relay` can change through a ticket. Approving it creates a personal copy that hides the pinned one from then on.
 - **Real work comes first.** The rounds learn from failures in real tasks. Without those there is little to improve.
 
 ## Test it
 
 ```sh
 hermes/tests/check.sh
-hermes/tests/run-cases.sh ticket-waits-for-the-user
+hermes/tests/run-cases.sh request-at-the-desk-starts-a-card
 hermes/tests/run-cases.sh --runs 3
 ```
 
@@ -139,9 +163,12 @@ A case is a folder with a `check.sh` that reads what happened, with the helpers 
 
 | You see | It means |
 | :--- | :--- |
-| Nothing happens after you moved a card | Another card is running, or the card has no assignee. Hermes picks a card up within about a minute |
-| The card is back in Blocked | It needs you once. Read the reason, answer in a comment, move it again |
-| The card in Review starts with `stopped:` | It needed you a second time, or the change touches a protected file. The job goes on in a session with you, or as a new card that follows it |
-| A card you know is in Triage again | It was blocked twice. Nothing happens to it until you move it |
+| A card stays in Ready | Another card is running, or the card has no assignee. Hermes picks a card up within about a minute. A link to a pull request in your reason or a comment also holds it, for a day. Then type `/kanban request-review <id> --reviewer user`, and after it `/kanban reopen-review <id> --reason "<what to change>"` without the link |
+| A running card has to stop | `/kanban archive <id>` ends Hermes's part only. Then run `pkill -f '[c]laude -p .*<session id>'` with the id from the card's first comment |
+| No window opens for a running card | Your default Herdr session is not running. The run goes on without it, and closing the window does not stop it either |
+| A run stands still after you closed the lid | The sleep lock holds off the idle timer, not the lid. Leave it open while a card runs |
+| The card in Review starts with `Not done:` or `stopped:` | The change did not pass its check, it needed you a second time, the usage limit came back a fourth time, or the change touches a protected file. The job goes on in a session with you, or as a new card that follows it |
+| A card you know is in Triage | It was blocked twice, and no command releases it. Ask Hermes for the job again |
+| `/kanban unblock` says that it expected an argument | The answer starts with a dash. Begin it with a word |
 | Hermes has a profile `factory-test-` with a number | A case is running. When none is, a run was killed and you can delete the profile's folder |
 | Hermes reports a change here as live | It is not, until you moved the pin and rebuilt |
