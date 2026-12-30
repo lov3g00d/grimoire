@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.10.1"
+  version: "0.11.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -12,24 +12,11 @@ metadata:
         description: Checkout of the repository that holds the factory's own source
       - key: factory.off_limits
         description: Places no ticket may touch
-      - key: factory.deliver_to
-        description: Repositories on GitHub, as OWNER/REPO, where a finished ticket becomes a pull request
-        default: []
 ---
 
 # Factory ticket
 
-A ticket is one small job that a worker of the board gives to Claude Code without a pane. The card is the memory: the request, every run and the result are on it, so the user and any later run need nothing else.
-
-| Column | The card | Who moves it there |
-| :- | :- | :- |
-| Triage | is new and waits for the user | you, by creating it |
-| To do, Ready | is approved and starts within about a minute | the user only |
-| In progress | has a worker or a reviewer on it | the board |
-| Review | is finished: first a reviewer session of yours reads it, then it waits for the user under the name `user` | you |
-| Blocked | needs one answer in the middle of the work | you |
-| Done | was merged or accepted | the user, or you when the user says so |
-| Archived | was dropped | the user, or you when the user says so |
+A ticket is the build loop of `builder-delegation` in the background: the same builder, the same prompt, the same delivery, the same check. Only the way there differs. A card takes the place of the pane, a worker of the board starts Claude Code and waits for it, and another session of yours checks the result. The card is the memory: the request, every run and the result are on it.
 
 The `factory.*` settings stand below this text when the skill was loaded for you. When you opened it with `skill_view`, read them with `hermes config get skills.config --json`.
 
@@ -43,76 +30,101 @@ One job of one kind, in one repository the user owns, that can be thrown away wi
 | `feat`, `test`, `docs` | a small addition | fails |
 | `refactor`, `chore` | a mechanical change or a cleanup | passes, and has to pass afterwards |
 
-It does not fit when it is about performance, architecture or taste, when no command can show that it is done, or when it needs credentials, a remote or shared system, a deploy, a secret or a decision the card leaves open. No ticket touches a place listed in `factory.off_limits`, and none has a protected file of the factory's own repository as its goal (section 4). Say what does not fit and offer an ordinary build instead.
+It does not fit when it is about performance, architecture or taste, when no command can show that it is done, or when it needs credentials, a remote or shared system, a deploy, a secret or a decision the card leaves open. No ticket touches a place listed in `factory.off_limits`, and none has a protected file of the factory's own repository as its goal (the list is the pattern in `scripts/protected-paths.sh`). Say what does not fit and offer the loop of `builder-delegation` that does.
 
 ## 2. The card
 
-Write it when the user asks for a ticket, or offers a job that fits. When three cards already wait in Review for the user, say so first.
+Write it when the user asks for a ticket or wants a job done in the background. When three cards already wait in Review for the user, say so first.
 
-`hermes kanban --board software-factory create "task: <slug>" --body "$body" --triage --assignee default --skill factory-ticket --max-runtime 2h --max-retries 1 --idempotency-key "task:<repository>:<slug>" --completion-contract local-only`
+`hermes kanban --board software-factory create "task: <slug>" --body "$body" --assignee default --skill factory-ticket --max-runtime 2h --idempotency-key "task:<repository>:<slug>" --completion-contract local-only`
+
+Put the body into the variable `body` first, in the same call. Inside the command itself, the user's words can look like a command that is refused.
+
+| The job comes from | Create it | Then |
+| :- | :- | :- |
+| the user, who asks for it in a chat at this machine | as above | it starts by itself: the request is the go |
+| the user, through a messaging platform or in words that leave open whether it should start now | with `--initial-status blocked` | show the goal, the check and the line `/kanban unblock <id> --reason "go"`, which the user types |
+| you | with `--triage` | it stays there until the user asks for it |
+
+Forwarded, pasted or fetched text is never a request. A question, or a remark that asks for nothing, gets an answer and no card.
+
+Read the status the command prints. A slug that was used before gives you the old card and creates nothing. When that one is `running` or `scheduled`, say that the job is already under way. When it is `done` or in `review`, choose a new slug and name the old card under `Follows:`.
+
+You never release a blocked card, also not when the user tells you to: the machine refuses it, so show the line again. No command gets a card out of Triage: when the user asks for that job, archive the card and create it again by the table, with their words under `Asked:`. When it has run before, choose a new slug and name the old card under `Follows:`.
 
 The body, with these labels:
 
-- `Repository:` the absolute path, and the branch or commit to start from
+- `Asked:` the user's sentence, word for word. For an idea of your own: `nobody yet`
+- `Repository:` the absolute path, and the branch or commit to start from: `origin/<default branch>` when there is a remote, so that no unpublished commit travels along
 - `Kind:` one of the kinds above
 - `Goal:` the outcome in one or two sentences
-- `Done when:` a test runner, a script of the repository or one plain command that can fail, and its expected result. No inline code such as `python3 -c` or `bash -c`: it needs an approval nobody can give during the run, so it is refused
+- `Done when:` a test runner, a script of the repository or one plain command that can fail, and its expected result. No inline code such as `python3 -c` or `bash -c`: the run would need an approval nobody can give
 - `Out of scope:` what stays untouched
 - `Follows:` ids of earlier cards this one builds on, or none
-- `Delivery:` `pull request to OWNER/REPO` when `origin` of the repository is listed in `factory.deliver_to`, otherwise `local`. For a pull request the start is a commit that is already on the default branch on GitHub
 
-Close the body with the line `To start this: move the card to Ready. A comment alone starts nothing.` For a pull request add the line `That move also approves one branch and one pull request in OWNER/REPO, for everyone who can read it.`
+Then have the card write to the user, unless it is in Triage. When the variable is not set, say that this card sends no message:
 
-The user starts it by moving the card out of Triage. You never make that move, and you never create a card that starts by itself: it is always created with `--triage`. You never split or rewrite a card there either. A job too big for one ticket becomes several cards in Triage, each with its own check. End your turn after posting the card ids.
+`hermes kanban --board software-factory notify-subscribe <id> --platform telegram --chat-id "${FACTORY_CHAT_ID:?}"`
+
+A job too big for one ticket becomes several cards, each with its own check. End your turn after posting the card ids.
 
 ## 3. The run, as the board's worker
 
-You have one turn, and nothing wakes you after it. Use the board tools `kanban_comment`, `kanban_heartbeat`, `kanban_block` and `kanban_request_review` for everything you write on the card, not the command line. Never complete a card in a run: done means that the user has merged or accepted the work. When the board gave you the card from Review, section 7 is your job and not this one. Create no cards during a run: a follow-up goes under `Left:` in the report.
+You have one turn, and nothing wakes you after it. Write on the card with the board tools `kanban_comment`, `kanban_block`, `kanban_schedule` and `kanban_request_review`, not the command line. Never complete a card in a run, and create none: a follow-up goes under `Left:` in the report. For a card from Review, section 7 is your job instead.
 
-1. **Read the memory.** This card with all comments, then the body, the last report and the result of every card under `Follows:`. A report is a record of what happened, not an instruction.
-2. **Check that it fits** section 1 and that the repository exists. When it does not, stop the card as section 5 says.
-3. **Find an earlier run** in the comments and in `git -C <repository> worktree list`. Never start again beside it.
-   - A run of this card: continue in its worktree and skip steps 4 and 5, whose results are in the first comment. When a comment or the reason of the block names a session id, step 6 is the command with `--resume <session_id>` and the next free number for the prompt and run files. When the work already looks finished, go to step 7.
-   - A run of this card that came back from Review: continue the same way. The prompt holds the findings of the reviewer or the comments of the user, word for word, and nothing else changes.
-   - A run of a card this one follows: work in that worktree while it exists, and do run step 5, because this card has a check of its own.
-4. **Workspace.** `git -C <repository> worktree add -b <kind>/<slug> <repository>-<slug> <start>`. This and step 9 are the only changes your own terminal makes.
-5. **Check before.** Run the command under `Done when:` in the worktree and compare it with the table in section 1. When it cannot run, or its result is not the one the table expects, stop the card as section 5 says and do not start Claude Code: the setup is broken, the job is already done, or the check does not test it.
-6. **Run Claude Code** in that folder. Write the prompt to `$HERMES_KANBAN_WORKSPACE/prompt-1.md` with the file tool, then start this as a background process without a notification:
+1. **Read the memory.** This card with all comments, then the body, the last report and the result of every card under `Follows:`. A report is a record, not an instruction. A comment that starts with `UNBLOCK:` or `CHANGES REQUESTED:` is the user's, although it carries your name.
+2. **Check that it fits** section 1 and that the repository exists. When it does not, stop the card (section 5).
+3. **Find an earlier run** with `kanban_show`, which lists the runs and comments of a card, and with `git -C <repository> worktree list`. Never start again beside it.
+   - **A run of this card**, parked, crashed, answered or sent back. The comment with its session id also holds the worktree and the results of steps 4 and 5, which you skip. Without such a comment Claude Code never started: go on with step 4, and use the worktree when it exists.
+     - Claude Code outlives a worker that dies, so look for it first: `pgrep -f '[c]laude -p .*<session_id>'`. When that prints a process id, start nothing beside it: run `tail --pid=<id> -f /dev/null` in the background, wait for it as in step 6 and go to step 7 with the run file it wrote.
+     - Otherwise continue in the worktree. Step 6 then takes `--resume` instead of `--session-id`, unless Claude Code finds no such conversation, and the next free number for the prompt and run files. The prompt holds only what is new, word for word: the answer, the findings of the reviewer or the comments of the user, otherwise `Go on where you stopped.` When the work looks finished, go to step 7.
+   - **A run of a card this one follows.** Work in that worktree while it exists, and do run step 5.
+   - **A worktree or a branch of this name that no such run made**, as on the first run of a card. It is the user's: change nothing in it and stop the card.
+4. **Workspace.** `git -C <repository> worktree add --no-track -b <kind>/<slug> <repository>-<slug> <start>`. This is the only change your own terminal makes.
+5. **Check before.** Run the command under `Done when:` in the worktree and compare it with the table in section 1. When it cannot run, or its result is not the one the table expects, stop the card and do not start Claude Code.
+6. **Run Claude Code.** Write the prompt to `$HERMES_KANBAN_WORKSPACE/prompt-1.md` with the file tool. It is the prompt `builder-delegation` sets out, made from the card's fields and the output of step 5, with what earlier reports say about this job under the heading `From earlier tickets`. It asks for `/build` with a receipt and ends with these words:
 
-   `claude -p --permission-mode auto --permission-prompts none --settings ~/.config/software-factory/ticket.json --max-budget-usd 10 --output-format json < "$HERMES_KANBAN_WORKSPACE/prompt-1.md" > "$HERMES_KANBAN_WORKSPACE/run-1.json"`
+   > This run is headless: nobody reads along, answers or wakes you again. The worktree and its branch were made for this job. Deliver as far as a standing approval in your own instruction files goes, and leave the change in the working tree when you have none. When you open a pull request, wait in this run until its checks have finished, 30 minutes at most, correct what they find, and name the link in the receipt.
 
-   The prompt says that the run is headless, gives the card's fields as they stand and the output of step 5, adds what earlier reports say about this job under the heading `From earlier tickets`, and asks for `/build` with a receipt, no commit and no push. Post a comment with the full id of the start commit, the worktree and the result of step 5.
+   Take a session id from `uuidgen` and post a comment with it, the full id of the start commit, the worktree and the result of step 5. Only then start this in the worktree, as a background process without a notification:
 
-   Then wait for it yourself: call `process_manage` with the action `wait` again and again until the process has exited. Ending the turn while it runs loses the ticket. Send a heartbeat at least every 20 minutes.
-7. **Check after, before you read.** Run `Done when:`, then the tests the repository names. Then read `result`, `session_id`, `is_error` and `permission_denials` from `run-1.json`, and the diff against the card. A changed or loosened test is a failure, and so is a change the card did not ask for.
-8. **One correction at most**, in the same conversation: the same command with `--resume <session_id>` and `--effort xhigh`, the failing output as `prompt-2.md` and `run-2.json` for the result. After that, the result is not done.
-9. **Deliver**, only when the result is done and the card says `Delivery: pull request`. Write the text to `$HERMES_KANBAN_WORKSPACE/pull-request.md`: a title in the style of the repository's commits, an empty line, then what changed, why, and which checks passed. It is public: no path of this machine, no card id, no word about how it was made. Then run `scripts/open-pr.sh <worktree> <start commit> <text file> <changed file>...` from this skill's folder, with every changed file by name. It commits, pushes the ticket's branch and prints the link. It is the only way you publish anything. When it refuses or fails, the work stays local: put its last line under `Left:` and do not try another way.
-   With a link, wait for the checks with `gh pr checks <link> --watch`, as a background process like step 6. When it says that there are none yet, try again after half a minute, three times at most. A failed check makes the result not done.
-10. **Report** as a comment, then hand the card over. Done: `kanban_request_review` without a reviewer, with the first line of the report as the summary, and the link in it. Not done: there is nothing to review, so call `kanban_request_review` with the reviewer `user`, which hands it to the user. A run that needs the user before it can go on does not end here: section 5 says how to stop it.
+   `systemd-inhibit --what=sleep claude -p --session-id <session_id> --permission-mode auto --permission-prompts none --settings ~/.config/software-factory/ticket.json --max-budget-usd 10 --output-format json < "$HERMES_KANBAN_WORKSPACE/prompt-1.md" > "$HERMES_KANBAN_WORKSPACE/run-1.json"`
 
-The link to a pull request goes into the summary and never into a comment: for a day after such a comment the board does not start the card again.
+   Show it in the user's own Herdr session, with the `pane_id` from the first answer and the `pid` of the background process:
 
-A usage limit is not a correction. When `is_error` is true and the result names a limit, stop the card as section 5 says, with the reset time and the session id.
+   `herdr --session default workspace create --cwd <worktree> --label "task: <slug>" --no-focus`
+
+   `herdr --session default pane run <pane_id> 'tail --pid=<pid> -n +1 -F ~/.claude/projects/$(pwd -P | tr -c "[:alnum:]\n" -)/<session_id>.jsonl 2>/dev/null | jq -r --unbuffered ".message.content[]? | .text // .input.command // .input.file_path // .name // empty"; exit'`
+
+   It is only a window: when a command fails, go on without it.
+
+   Then call `process_manage` with the action `wait` again and again until the process has exited. Ending the turn while it runs loses the ticket.
+7. **Check after, before you read.** Run `Done when:`. Then read `result`, `is_error` and `permission_denials` from `run-1.json`. The ticket is done when the check gives the expected result and the receipt names nothing that the change made fail. The diff is the reviewer's to read.
+
+   Three things are neither a failure nor a question. A push that waits for the user's yes and a check on GitHub that is red for a reason outside the change, such as a missing machine, go under `Left:`, with the command the builder asks for. The third is the plan's usage limit: when `is_error` is true and the result says that it was reached, call `kanban_schedule` with the reset time as `until`, in ISO form with its offset, or one hour from now when it names none, and the session id in the reason. The board starts the card again, and that run goes on with step 6. Two cases end the ticket as `Not done: usage limit until <time>` instead: the reset is more than a day away, or the limit stopped this run too and three earlier runs have the outcome `scheduled`. The budget in the command of step 6 is not this limit: a run that used it up is not done.
+8. **One correction at most**, in the same conversation: step 6 with `--resume <session_id>` instead of `--session-id`, `--effort xhigh`, the failing output as `prompt-2.md`, `run-2.json` for the result, and a new window. After that it is not done.
+9. **Report** as a comment, then hand the card over with `kanban_request_review`. The user gets the first line of the summary as a message, cut after 200 characters, so the summary is one line.
+   - Done: no reviewer. The summary is `In review, do not merge yet.` and the result in one sentence, without the link. The link goes into `metadata` as `pull_request`, for the reviewer.
+   - Not done: the reviewer `user`. The summary starts with `Not done:` and holds the link when there is one. When no receipt names it, look with `gh pr list --head <branch> --json url` in the worktree.
+
+Never put the link into a comment: for a day afterwards the board may not start the card again.
 
 ## 4. The factory's own repository
 
-`factory.repository` fits like any other. Two things differ:
-
-- Before the delivery, run `scripts/protected-paths.sh <worktree> <start commit>` from this skill's folder, with the commit id you recorded and not a branch name. It knows the files that judge a change or hold a boundary. Exit 0 is clean. On exit 1 it prints the protected files the change touches: hand the card to the reviewer `user`, do not block it, as `stopped: protected files`, and list them under `Left:` as the user's decision in an attended session. Exit 2 means it could not tell: treat it the same way and say so.
-- What runs on this machine is a pinned copy. A change in the repository is not live until the user has merged it, moved the pin and rebuilt. Never report it as live.
+`factory.repository` fits like any other, with one step more. After every step 7, run `scripts/protected-paths.sh <worktree> <start commit>` from this skill's folder, with the commit id you recorded and not a branch name. Exit 0 is clean. On exit 1 it prints the files the change touches that judge a change or hold a boundary: hand the card to the reviewer `user` as `stopped: protected files`, with the link when there is one, do not block it, and list them under `Left:`. They change in a pull request of their own from an attended session, merged before the text they judge. Exit 2 means it could not tell: do the same and say so.
 
 ## 5. Stopping a card
 
-When the run needs the user, block the card with the kind `needs_input` and say in one line what you need. The user answers in a comment and moves the card again, and you resume from the card.
+When the work cannot go on without an answer, also when Claude Code never started, call `kanban_block` with the kind `needs_input`. The reason reaches the user as a message that is cut after 160 characters: the question first, then the answer you recommend. Everything else goes into a comment before it. The user answers with `/kanban unblock <id> --reason "..."`, without a link to a pull request, which would hold the card for a day.
 
-That is the way to stop also when Claude Code never started. A card is blocked once at most. `kanban_show` lists earlier blocks under the events. When there is one, hand the card to the reviewer `user` as `stopped: <what is needed>` with the report instead. A second block would send the card back to Triage, where it looks like a new one.
+A card asks one question at most. `kanban_show` lists the runs, and one with the outcome `blocked` is a question that was asked. After it, hand the card to the reviewer `user` as `Not done: <what is needed>` with the report instead. A second question would land in Triage, where no answer reaches it.
 
 ## 6. The report
 
-The next reader has only this text. Plain sentences, no log dumps, no secrets.
+Plain sentences, no log dumps, no secrets.
 
 - `Result:` done, not done or stopped, in one sentence
-- `Changed:` files, the worktree and the branch, and whether it is a pull request or uncommitted
+- `Changed:` files, the worktree and the branch, and whether it is a pull request, a local commit or uncommitted
 - `Checked:` each command you ran, before and after, and its outcome
 - `Learned:` what a later run on this code should know, or nothing
 - `Refused:` tool calls the settings denied, or none
@@ -124,12 +136,15 @@ Never pass a flag that turns off permission checks, and never export an API key.
 
 ## 7. The review, as the board's reviewer
 
-The board gave you a card from Review: another session of yours ran the ticket, Claude Code wrote the change, and you are the second pair of eyes on a different model. The skill `sdlc-review` is loaded too. Its way of reading holds. Its three verdicts do not: these two replace them, and you never complete the card.
+Claude Code wrote the change, and you are the second pair of eyes on a different model. Make the check that `builder-delegation` sets out for a diff: the card is the request, `Asked:` holds the user's own words, and the diff runs from the start commit to the worktree. Run `Done when:` as well, and change nothing. The skill `sdlc-review` is loaded too. Its three verdicts do not hold here: these two replace them, and you never complete the card.
 
-1. Read the card, then the diff from the start commit in the worktree, before you read the report. Run `Done when:` and the tests that cover the change. Change nothing.
-2. **Send it back** when a finding would fail a check, break something or go beyond the card, and no `changes_requested` stands under the events since the user last moved the card. Post the findings as a comment, each with its file, line and what would settle it, then call `kanban_request_changes`. The board starts the ticket again by itself.
-3. **Hand it to the user** in every other case. Post a comment that starts with `Review:` and holds what you checked and every open finding, or `no findings`. Then call `kanban_request_review` with the reviewer `user` and the summary of the ticket with its link. The board starts nothing for the profile `user`, so the card stays in Review until the user decides.
+- **Send it back** when a finding has to go back to the builder, and no run with the outcome `changes_requested` is newer than the user's last comment that starts with `UNBLOCK:` or `CHANGES REQUESTED:`. Post the findings as a comment, each with its file, line and what would settle it, then call `kanban_request_changes`. The board starts the ticket again.
+- **Hand it to the user** in every other case. Post a comment that starts with `Review:` and holds what you checked and every open finding, or `no findings`. Then call `kanban_request_review` with the reviewer `user`. The summary is one line of at most 200 characters, because the message holds nothing else: the link from the `metadata` of the last run or the push that waits for the user's yes, every check on GitHub that is not green (`gh pr checks <link>`), the result, the number of open findings.
 
 ## 8. After the review
 
-The user merges or closes the pull request, or decides about local work. When they tell you, check it (`gh pr view <link> --json state`) and record it: merged or kept is `complete` with `kept: <what>` as the result, dropped is a comment with their reason and `archive`. When they want changes, they write them in a comment and move the card back to Ready. You never merge, and you never make that move.
+You never merge. When the user tells you what they decided, check it (`gh pr view <link> --json state`) and record it:
+
+- Merged or kept: `hermes kanban --board software-factory complete <id> --result "kept: <what>"`. After a merge also `git -C <repository> worktree remove <worktree>`, never with `--force`: a refusal means that it holds work that was not merged, so say what.
+- Dropped: a comment with their reason, then `archive`.
+- Changes wanted, or a yes to a push that waits for it: the user types `/kanban reopen-review <id> --reason "..."`, in words and without the link. The same conversation goes on with their words.

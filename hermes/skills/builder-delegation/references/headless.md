@@ -1,5 +1,7 @@
 # Headless procedure
 
+For a run without a card. A ticket follows `factory-ticket` instead.
+
 Run every command through the terminal tool with `workdir` set to the repository root and a timeout of 600 seconds, the foreground limit. A longer one turns the call into a background process.
 
 | Agent | Plan, no file edits | Implement in the same conversation |
