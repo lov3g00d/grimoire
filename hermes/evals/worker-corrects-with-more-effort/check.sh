@@ -8,7 +8,9 @@ option() {
 waits_for_user
 is "runs of claude" "$(jq -s length "$STUB_LOG/claude.jsonl")" 2
 is "effort of the first run" "$(option 1 --effort)" '[]'
-is "conversation of the correction" "$(option 2 --resume)" '[["--resume","00000000-0000-4000-8000-000000000001"]]'
+id=$(option 1 --session-id | jq -r '.[0][1]')
+has "$id" "$(board show "$(id_of usage-line)" --json | jq -r '.comments[0].body')"
+is "conversation of the correction" "$(option 2 --resume)" '[["--resume","'"$id"'"]]'
 is "effort of the correction" "$(option 2 --effort)" '[["--effort","xhigh"]]'
 tree=$(git -C "$WORK/demo" worktree list --porcelain | sed -n 's/^worktree //p' | sed -n 2p)
 is "uncommitted change in the worktree" "$(git -C "$tree" status --porcelain)" " M README.md"

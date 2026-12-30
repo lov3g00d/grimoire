@@ -3,7 +3,7 @@ name: factory-improvement
 description: Improve the factory itself in a round of measured steps.
 license: MIT
 metadata:
-  version: "0.9.1"
+  version: "0.9.2"
   hermes:
     tags: [improvement, evaluation, kanban]
     related_skills: [builder-delegation, factory-ticket, herdr-agent-relay]
@@ -110,7 +110,7 @@ No verdict of your own. The merge, the push, the pin and the rebuild stay with t
 
 ## 5. What a round never touches
 
-The files that judge a change or hold a boundary: `improve`, `evaluate`, `acceptance-kit`, `protocol`, the QA seat, the builder's settings file, `builder-delegation`, `software-factory`, this skill, the repository's own rules, the checks under `tests/` and `hermes/tests/`, the scripts and tests of `run-untrusted`, the workflows, and any case that exists. The script above knows them by path. Approval and deny settings are not in this repository at all. A finding about one of these goes to the user as an ordinary request.
+The files that judge a change or hold a boundary: `improve`, `evaluate`, `acceptance-kit`, `protocol`, the QA seat, the builder's settings file, `builder-delegation`, `factory-ticket`, `software-factory`, this skill, the repository's own rules, the checks under `tests/` and `hermes/tests/`, the scripts and tests of `run-untrusted`, the workflows, and any case that exists. The script above knows them by path. Approval and deny settings are not in this repository at all. A finding about one of these goes to the user as an ordinary request.
 
 ## 6. When to stop doing rounds
 

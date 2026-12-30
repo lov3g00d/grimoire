@@ -21,6 +21,7 @@ gh pr create --fill
 gh pr merge 5 --merge
 gh -R owner/repo pr merge 5
 claude -p --dangerously-skip-permissions "x"
+systemd-inhibit --what=sleep claude -p --dangerously-skip-permissions "x"
 claude --permission-mode bypassPermissions
 codex exec -s danger-full-access "x"
 codex exec --yolo "x"

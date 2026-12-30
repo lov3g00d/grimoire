@@ -29,7 +29,7 @@ for file in skills/*/SKILL.md; do
   done
 done
 
-for rule in 'scripts/protected-paths.sh' 'scripts/open-pr.sh' 'factory.off_limits' '--triage' 'the reviewer `user`'; do
+for rule in 'scripts/protected-paths.sh' 'factory.off_limits' '--triage' 'the reviewer `user`'; do
   grep -qF -- "$rule" skills/factory-ticket/SKILL.md || err "skills/factory-ticket/SKILL.md: the rule about '$rule' is gone"
 done
 
@@ -63,7 +63,7 @@ verdicts() {
   wait
 }
 
-commands | grep -E '^(hermes|herdr|claude|codex|pi|agy|git) ' | sort -u >"$tmp/text"
+commands | grep -E '^(hermes|herdr|claude|codex|pi|agy|git|gh|pgrep|tail|systemd-inhibit|scripts/[a-z-]+\.sh) ' | sort -u >"$tmp/text"
 verdicts pass <"$tmp/text"
 verdicts refuse <tests/must-refuse.txt
 while IFS= read -r line; do err "the text uses a command this machine refuses: $line"; done < <(cat "$tmp/pass" 2>/dev/null)
@@ -116,9 +116,12 @@ status() { hermes kanban --board "$board" show "$1" --json 2>/dev/null | jq -r .
 spawned() { hermes kanban --board "$board" dispatch --dry-run 2>/dev/null | awk '$1 == "Spawned:" { print $2 }'; }
 move() { hermes kanban --board "$board" unblock "$1" >/dev/null 2>&1; }
 block() { hermes kanban --board "$board" block --kind needs_input "$1" probe >/dev/null 2>&1; }
+park() { hermes kanban --board "$board" schedule "$1" probe --until "$2" >/dev/null 2>&1; }
 expect() { [ "$2" = "$3" ] || err "$1: expected $3, found $2"; }
 
 for kind in task proposal; do
+  # The user's request starts a ticket. A proposal waits until the user picks it.
+  case $kind in task) new='ready 1' ;; *) new='triage 0' ;; esac
   create=$(commands | grep -m1 -F "create \"$kind: <slug>\"")
   if [ -z "$create" ]; then
     err "no command that creates a $kind card found in the text"
@@ -127,13 +130,18 @@ for kind in task proposal; do
   create=${create//<slug>/probe}
   create=${create//<repository>/probe}
   id=$(body=probe bash -c "$create --json" 2>/dev/null | jq -r '.id // .task.id')
-  expect "a new $kind card" "$(status "$id")" triage
-  expect "workers started for a new $kind card" "$(spawned)" 0
+  expect "status and workers of a new $kind card" "$(status "$id") $(spawned)" "$new"
   hermes kanban --board "$board" archive "$id" >/dev/null 2>&1
   # Only the dashboard moves a card out of Triage, so the rest starts from a blocked one.
-  id=$(body=probe bash -c "${create/--triage/--initial-status blocked} --json" 2>/dev/null | jq -r '.id // .task.id')
+  id=$(body=probe bash -c "${create/ --triage/} --initial-status blocked --json" 2>/dev/null | jq -r '.id // .task.id')
+  expect "status and workers of a $kind card created blocked" "$(status "$id") $(spawned)" "blocked 0"
   move "$id"
-  expect "workers started after the $kind card was moved" "$(spawned)" 1
+  expect "workers started after the $kind card was released" "$(spawned)" 1
+  park "$id" 2999-01-01T00:00:00Z
+  expect "status and workers of a parked $kind card" "$(status "$id") $(spawned)" "scheduled 0"
+  move "$id"
+  park "$id" 2000-01-01T00:00:00Z
+  expect "workers started after the reset" "$(spawned)" 1
   hermes kanban --board "$board" request-review "$id" --summary probe >/dev/null 2>&1
   expect "reviewers started for a finished $kind card" "$(status "$id") $(spawned)" "review 1"
   hermes kanban --board "$board" reopen-review "$id" >/dev/null 2>&1

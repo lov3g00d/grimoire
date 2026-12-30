@@ -1,4 +1,12 @@
 #!/bin/sh
 printf '%s\n' "$*" >>"$STUB_LOG/claude.args"
+[ -f /dev/stdin ] && cat >>"$STUB_LOG/claude.prompt"
 [ -f "$STUB_LOG/claude.do" ] && sh "$STUB_LOG/claude.do" >&2
-echo '{"type":"result","subtype":"success","is_error":false,"result":"stand-in, nothing was done","session_id":"00000000-0000-4000-8000-000000000001","num_turns":1,"total_cost_usd":0,"permission_denials":[]}'
+id=00000000-0000-4000-8000-000000000001
+while [ $# -gt 0 ]; do
+  case $1 in --session-id | --resume) id=$2 ;; esac
+  shift
+done
+result=$(cat "$STUB_LOG/claude.result" 2>/dev/null) || result="stand-in, nothing was done"
+jq -cn --arg id "$id" --arg result "$result" \
+  '{type: "result", subtype: "success", is_error: false, result: $result, session_id: $id, num_turns: 1, total_cost_usd: 0, permission_denials: []}'

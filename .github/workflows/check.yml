@@ -24,7 +24,6 @@ jobs:
       - run: skills/run-untrusted/tests/test-sandbox-run.sh
       - run: hermes/tests/check.sh
       - run: hermes/tests/test-protected-paths.sh
-      - run: hermes/tests/test-open-pr.sh
 
   install:
     runs-on: ubuntu-24.04

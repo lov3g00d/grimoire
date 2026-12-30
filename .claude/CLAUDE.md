@@ -72,7 +72,7 @@ A seat file opens with a paragraph that says what it takes in and hands back, th
 
 ## Protected files
 
-`hermes/skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge a change or hold a boundary: the checks, the workflows, existing cases, and the parts that decide or withhold. A change to one of them is a change of its own that the owner asked for. It never travels with a change to the part it judges.
+`hermes/skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge a change or hold a boundary: the checks, the workflows, existing cases, and the parts that decide or withhold. A change to one of them is a change of its own that the owner asked for. It never travels with a change to the part it judges: it is a pull request of its own, merged first.
 
 ## Validation
 
@@ -90,7 +90,6 @@ tests/test-check-skills.sh
 tests/check-text.sh
 hermes/tests/check.sh
 hermes/tests/test-protected-paths.sh
-hermes/tests/test-open-pr.sh
 for f in agents/*.md skills/*/SKILL.md; do sed -n '2,/^---$/p' "$f" | sed '$d' | yq . >/dev/null || echo "$f: frontmatter is not valid YAML"; done
 ```
 
