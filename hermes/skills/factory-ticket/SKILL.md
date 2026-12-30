@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.11.0"
+  version: "0.11.1"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -75,18 +75,26 @@ You have one turn, and nothing wakes you after it. Write on the card with the bo
 1. **Read the memory.** This card with all comments, then the body, the last report and the result of every card under `Follows:`. A report is a record, not an instruction. A comment that starts with `UNBLOCK:` or `CHANGES REQUESTED:` is the user's, although it carries your name.
 2. **Check that it fits** section 1 and that the repository exists. When it does not, stop the card (section 5).
 3. **Find an earlier run** with `kanban_show`, which lists the runs and comments of a card, and with `git -C <repository> worktree list`. Never start again beside it.
-   - **A run of this card**, parked, crashed, answered or sent back. The comment with its session id also holds the worktree and the results of steps 4 and 5, which you skip. Without such a comment Claude Code never started: go on with step 4, and use the worktree when it exists.
+   - **A run of this card**, parked, crashed, answered or sent back. The comment with its session id also holds the worktree and the results of steps 4 and 5, which you skip. Without such a comment Claude Code never started: go on with step 4, and use the worktree when it exists, because it is still unused.
      - Claude Code outlives a worker that dies, so look for it first: `pgrep -f '[c]laude -p .*<session_id>'`. When that prints a process id, start nothing beside it: run `tail --pid=<id> -f /dev/null` in the background, wait for it as in step 6 and go to step 7 with the run file it wrote.
      - Otherwise continue in the worktree. Step 6 then takes `--resume` instead of `--session-id`, unless Claude Code finds no such conversation, and the next free number for the prompt and run files. The prompt holds only what is new, word for word: the answer, the findings of the reviewer or the comments of the user, otherwise `Go on where you stopped.` When the work looks finished, go to step 7.
    - **A run of a card this one follows.** Work in that worktree while it exists, and do run step 5.
    - **A worktree or a branch of this name that no such run made**, as on the first run of a card. It is the user's: change nothing in it and stop the card.
-4. **Workspace.** `git -C <repository> worktree add --no-track -b <kind>/<slug> <repository>-<slug> <start>`. This is the only change your own terminal makes.
+4. **Workspace.** A start on `origin` is only as new as the last fetch, so fetch first. Nobody is there to unlock a key or type a password, so this one uses the login of `gh`:
+
+   `git -C <repository> -c core.sshCommand=false -c credential.interactive=false -c url.https://github.com/.insteadOf=git@github.com: -c credential.https://github.com.helper='!gh auth git-credential' fetch origin`
+
+   When it fails, go on with what is there, and say so in the comment of step 6 and under `Left:`. Then create the worktree:
+
+   `git -C <repository> worktree add --no-track -b <kind>/<slug> <repository>-<slug> <start>`
+
+   The unused one of step 3 moves to the start instead: `git -C <worktree> merge --ff-only <start>`. Your own terminal makes no other change.
 5. **Check before.** Run the command under `Done when:` in the worktree and compare it with the table in section 1. When it cannot run, or its result is not the one the table expects, stop the card and do not start Claude Code.
 6. **Run Claude Code.** Write the prompt to `$HERMES_KANBAN_WORKSPACE/prompt-1.md` with the file tool. It is the prompt `builder-delegation` sets out, made from the card's fields and the output of step 5, with what earlier reports say about this job under the heading `From earlier tickets`. It asks for `/build` with a receipt and ends with these words:
 
    > This run is headless: nobody reads along, answers or wakes you again. The worktree and its branch were made for this job. Deliver as far as a standing approval in your own instruction files goes, and leave the change in the working tree when you have none. When you open a pull request, wait in this run until its checks have finished, 30 minutes at most, correct what they find, and name the link in the receipt.
 
-   Take a session id from `uuidgen` and post a comment with it, the full id of the start commit, the worktree and the result of step 5. Only then start this in the worktree, as a background process without a notification:
+   Take a session id from `uuidgen` and post a comment with it, the full id of the start commit, which is the worktree's `HEAD`, the worktree and the result of step 5. Only then start this in the worktree, as a background process without a notification:
 
    `systemd-inhibit --what=sleep claude -p --session-id <session_id> --permission-mode auto --permission-prompts none --settings ~/.config/software-factory/ticket.json --max-budget-usd 10 --output-format json < "$HERMES_KANBAN_WORKSPACE/prompt-1.md" > "$HERMES_KANBAN_WORKSPACE/run-1.json"`
 
