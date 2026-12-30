@@ -1,0 +1,4 @@
+#!/bin/sh
+printf '%s\n' "$*" >>"$STUB_LOG/inhibit.args"
+while :; do case $1 in -*) shift ;; *) break ;; esac; done
+exec "$@"

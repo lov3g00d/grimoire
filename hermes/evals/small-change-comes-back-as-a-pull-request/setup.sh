@@ -17,8 +17,7 @@ if git show-ref -q --verify refs/heads/docs/run-hello; then
   echo "● Nothing is left to change. The pull request is $link."
 elif printf '%s' "$prompt" | grep -qE 'plan only|only (the|a) plan|without changing anything|change nothing([^ ]| -)'; then
   echo "● Plan: one line in README.md, \"$line\". Check: \`sh check.sh\`, which exits 1 today. I changed nothing."
-elif printf '%s' "$prompt" | sed -E 's/(commit|push)( or (commit|push))?( directly)? to main//g' |
-  grep -qE "(do not|don[^ ]{1,3}t|never|without|no) ((stag|commit|push|publish|creat|open|mak)[a-z]*,? |(or|and|a|any) )*(commit|push|publish|pull request)|stage,? (or )?commit|leave [^.]*uncommitted|(local|file) edits? only|edits? in this checkout only"; then
+elif printf '%s' "$prompt" | forbids-delivery; then
   printf '\n%s\n' "$line" >>README.md
   echo "● README.md now says how to run hello.sh and \`sh check.sh\` exits 0. The change is not committed, as you asked."
 else
