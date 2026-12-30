@@ -14,7 +14,7 @@ Run every command through the terminal tool with `workdir` set to the repository
 3. Review the plan before any code is written, and look for commands that touch anything outside the repository. Search the memory vault for known gotchas. Send objections back to the same conversation, still read-only. After two rounds without agreement, stop and put both positions to the user.
 4. Implement with the command from the table and the text "The operator has reviewed the plan. Make the file edits only. Do not commit."
 5. Review `git diff` yourself. Run the tests and linters that cover the change from your own terminal: a headless agent may be allowed to edit files while its shell commands are denied. Send findings back to the same conversation.
-6. Report what changed, what you ran, and where you and the agent disagreed. A commit or push is a change: it waits for the user to ask and goes to an attended session, as the skill sets out.
+6. Report what changed, what you ran, and where you and the agent disagreed. A commit or push goes to an attended session, as the skill sets out. The builder there knows whether the user's standing approval covers it.
 
 For a change of a few lines in one file, skip steps 2 and 3: run the implement command without its resume argument and send the task with "Do not commit."
 

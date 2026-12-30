@@ -16,6 +16,8 @@ This part is optional. The Claude Code part neither needs it nor mentions it, an
 
 `herdr-agent-relay` is how Hermes opens and prompts the panes, in [Herdr](https://github.com/herdrdev/herdr).
 
+In a pane, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. In factory mode nothing is committed before the hidden tests have passed. An improvement round ends with local commits on its own branch, whatever the standing approval says.
+
 The last two loops wait on the board. Hermes writes the card in Triage, and **you start it by moving it to Ready**. A comment alone starts nothing. The machine refuses Hermes the commands that move a waiting card. That a new card is created in Triage is a rule in the text, tested by a case, and not a refusal.
 
 ## The board
@@ -113,9 +115,9 @@ running version
 ```
 
 - **You decide at three points:** which card starts, what is merged, and when the pin moves.
-- **One script publishes.** `skills/factory-ticket/scripts/open-pr.sh` makes the commit, the push of the ticket's own branch and the pull request. A deny rule cannot say "this branch of this repository only", so every push stays refused and this script, which no ticket can change, holds the limits.
+- **One script publishes a ticket.** `skills/factory-ticket/scripts/open-pr.sh` makes the commit, the push of the ticket's own branch and the pull request. A deny rule cannot say "this branch of this repository only", so every push stays refused and this script, which no ticket can change, holds the limits.
 - **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. A round may not touch them at all.
-- **Going back** is the previous pin and a rebuild. When a bad version leaves Hermes unusable, open Claude Code in this repository directly.
+- **Going back** is the previous pin and a rebuild that does not move it again. It holds until the next update, so revert the change here too. When a bad version leaves Hermes unusable, open Claude Code in this repository directly.
 - **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and ask for a ticket with the same idea. Approving it creates a personal copy that hides the pinned one from then on.
 - **Real work comes first.** The rounds learn from failures in real tasks. Without those there is little to improve.
 
