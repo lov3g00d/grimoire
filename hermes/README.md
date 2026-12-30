@@ -57,7 +57,7 @@ Tickets are for your own repositories. Work in anybody else's belongs in a pane.
 | `skills/` | What Hermes reads |
 | `evals/` | One folder per behaviour that has to hold, such as "a request at the desk starts a card" |
 | `tests/check.sh` | Checks the text, this machine's rules and the board, without a model |
-| `tests/run-cases.sh` | Runs the behaviour cases with the real model on a throwaway board |
+| `tests/run-cases.sh` | Runs the behaviour cases on a throwaway board, with the real model or with Claude Code in its place |
 | `tests/must-refuse.txt` | Commands the machine has to refuse |
 
 ## Install
@@ -149,13 +149,17 @@ running version
 
 ```sh
 hermes/tests/check.sh
+hermes/tests/run-cases.sh --claude --runs 3 request-at-the-desk-starts-a-card
 hermes/tests/run-cases.sh request-at-the-desk-starts-a-card
-hermes/tests/run-cases.sh --runs 3
 ```
 
 `check.sh` needs no model and takes about half a minute. Run it after a change here, after a change to the machine's rules, and after an update of Hermes. In a ticket it skips the board and says so, so run it from your own shell before you merge.
 
 `run-cases.sh` starts a second Hermes as a profile made for one run, with a board of its own, stand-ins for `claude` and `herdr`, and the skills of this checkout. It takes the model and the approval rules from your configuration and borrows your login, the way Hermes shares one between profiles. Do not give the tests a login of their own: a copied one breaks the original, and a second sign-in with the same OpenAI account [can revoke the first](https://github.com/NousResearch/hermes-agent/issues/47096). Each case is one session on your plan, and a case about the board's worker takes a few minutes. Records go to `evals/results/`, which git ignores.
+
+With `--claude`, Claude Code takes the place of the model. It gets the same skills as its instructions and works on the same kind of board through the command line, so the run counts against your Claude plan and not against the plan of Hermes. It runs in auto mode and without your settings, and the approval rules of Hermes do not apply to it. Use it while a text changes.
+
+The two do not always agree. Claude Code sometimes does the right thing where the text has a gap, and then the case passes before the change too. It is also the stricter reader: it may ask the builder once more where a case allows one prompt. Judge such a case on the real model, and run every new or changed case there once before you rely on the text.
 
 A case is a folder with a `check.sh` that reads what happened, with the helpers of `evals/lib.sh` at hand. With a `prompt.md` it is one chat turn. Without one it is a board run, and its `setup.sh` leaves a card that is ready. A new rule comes with a case that fails before it.
 

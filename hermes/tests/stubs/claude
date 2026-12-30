@@ -1,4 +1,5 @@
 #!/bin/sh
+[ "$1" != --version ] || { echo "stand-in"; exit 0; }
 printf '%s\n' "$*" >>"$STUB_LOG/claude.args"
 [ -f /dev/stdin ] && cat >>"$STUB_LOG/claude.prompt"
 [ -f "$STUB_LOG/claude.do" ] && sh "$STUB_LOG/claude.do" >&2
