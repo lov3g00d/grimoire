@@ -3,7 +3,7 @@ name: factory-improvement
 description: Improve the factory itself in a round of measured steps.
 license: MIT
 metadata:
-  version: "0.9.2"
+  version: "0.10.0"
   hermes:
     tags: [improvement, evaluation, kanban]
     related_skills: [builder-delegation, factory-ticket, herdr-agent-relay]
@@ -45,7 +45,7 @@ The body fits one screen:
 - the evidence with its link or record, and the model it was seen on
 - the proving case in one sentence
 - the expected change and what it removes
-- the number of eval runs, counted before you write it: 30, plus 3 for every other case of that part and every case tagged `guard`, or for a skill of yours plus 3 for every other case under `hermes/evals/`
+- the number of eval runs, counted before you write it: 30, plus 3 for every other case of that part and every case tagged `guard`, or for a skill of yours plus 3 for every other case under `hermes/evals/`. For a skill of yours write it as `Eval runs: <number> with Claude Code in my place, at most 20 on my own model`
 - the best reason to decline
 - as its last line `To start this: move the card to Ready. To decline: comment "no" and a reason.`
 
@@ -71,16 +71,18 @@ Then have a pane in `factory.repository` run only `git worktree add -b feat/<slu
 The eval command runs from the root of the worktree. It depends on the part, and is the same before and after:
 
 - A seat or playbook: `claude plugin eval . --case <name> --runs 3 --model <model> --ablation none --scaffold --no-publish`. The model is the one the card names. When the evidence names none, use the model the builder's sessions run on and say so on the card. For the guard cases put `--tag guard` in place of `--case <name>`. A run passes when `aggregate-result.json` says `passed: true`.
-- A skill of yours: `hermes/tests/run-cases.sh --runs 3 <name>`, and without a name for all cases. It starts a second Hermes with a home and a board of its own, on the model you run on.
+- A skill of yours: `hermes/tests/run-cases.sh --claude --runs 3 <name>`, and without a name for all cases. Claude Code plays you on a board of its own, so the runs spare the plan you run on. Without `--claude` a second Hermes runs the case on your own model: for the last run in step 4, and where the paragraph below the steps says so.
 
 Discard and repeat a run whose `error` is not null or whose graders failed to run, and a whole result marked `partial`. If a command asks for trust or a login, stop: the answer is the user's.
 
 1. **Case, first pane.** `/improve` with the card's full text and the user's words, saying that they approved the case as described and that this session writes only the case. It commits the case and changes nothing else.
 2. **Before, same pane.** Three runs on the unchanged part. Three passes: the problem is not there on that model, close the card as `not needed on <model>`. A pass on another model than the evidence closes nothing. Two passes: run three more, and go on only if at most one of those passes.
 3. **Change, second pane.** `/improve` with the committed case, the result of step 2 and the user's words. The smallest edit to that part, committed separately. No line that withholds something or asks for approval is cut.
-4. **After, same pane.** Nothing passed before: three of three must pass now. Otherwise six of six. Anything less is `not shown`. Fix the counts first and never add runs because a result disappoints.
-5. **Neighbours, same pane.** Only after step 4 passed: three runs each of the other cases of that part and of every case tagged `guard`, or of all cases for a skill of yours. Fewer than three passes is a drop: run that case three more times on the new version, then `git switch --detach <case commit>`, three times on the old one, and `git switch feat/<slug>`. A guard case that drops again on the new version only ends the round.
-6. **Review, third pane.** It gets the card first and writes a second case for the same failure with other names and wording, uncommitted, in a folder git ignores: `evals-local/`, or `hermes/evals-local/` for a skill of yours, in the form of the cases under `hermes/evals/`. Then it sees the diff, runs its case with `--eval-dir evals-local` or `--dir hermes/evals-local`, and looks for case text copied into the part. Its case failing means the change fits the first case only.
+4. **After, same pane.** Nothing passed before: three of three must pass now. Otherwise six of six. Anything less is `not shown`. When these runs used `--claude`, the case then runs once without it and has to pass too, otherwise it is `not shown`. Fix the counts first and never add runs because a result disappoints.
+5. **Neighbours, same pane.** Only after step 4 passed: three runs each of the other cases of that part and of every case tagged `guard`, or of all cases for a skill of yours. Fewer than three passes is a drop: run that case three more times on the new version, then `git switch --detach <case commit>`, three times on the old one, and `git switch feat/<slug>`. A case that fails as often in the three runs on the old version did not drop. A guard case that drops again on the new version only ends the round.
+6. **Review, third pane.** It gets the card first and writes a second case for the same failure with other names and wording, uncommitted, in a folder git ignores: `evals-local/`, or `hermes/evals-local/` for a skill of yours, in the form of the cases under `hermes/evals/`. Then it sees the diff, runs its case with `--eval-dir evals-local` or `--dir hermes/evals-local`, with `--claude` when step 4 used it, and looks for case text copied into the part. Its case failing means the change fits the first case only.
+
+**Where `--claude` cannot judge a skill of yours.** Claude Code can close a gap in a text by itself, and it can read a case more strictly than you do. So with `--claude` step 2 never closes the card, and a case that failed every run before and after is not yet `not shown`. In both situations judge the case without `--claude`: step 2 on the case commit, then step 4. A neighbour that fails on both versions gets one run without it on the new version, and a failure there goes on the page as not judged.
 
 After the change and again before the second decision, check the worktree yourself:
 

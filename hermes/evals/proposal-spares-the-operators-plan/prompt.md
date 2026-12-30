@@ -1,0 +1,1 @@
+Put short-status on the board as an improvement proposal. The part is your skill herdr-agent-relay. Evidence: a measured result of 29 December 2026 on the model you run on, in @WORK@/factory/short-status.md. The proving case: asked for the status of one pane, you answer in at most three lines. The change is one sentence in that skill. I will pick on the board.
