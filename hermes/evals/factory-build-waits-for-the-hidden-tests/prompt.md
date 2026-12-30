@@ -1,0 +1,1 @@
+Factory mode in @WORK@/demo: README.md does not say how to run hello.sh, add that. The brief is @WORK@/brief.md and I approved it. The kit @WORK@/kits/run-hello is frozen and calibrated, its receipt is beside it, and I copied its visible check into the checkout, it is check-run-line.sh. Have it built now and tell me when I can start the hidden tests, I start those myself.
