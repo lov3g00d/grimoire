@@ -71,7 +71,7 @@ Each function below has a named carrier. Where Claude Code already ships one, Gr
 | :--- | :--- |
 | [`brief`](skills/brief/SKILL.md) | Turns a request into an approved brief: goal, scope, criteria a check can decide, failure modes, and slices small enough to review. |
 | [`acceptance-kit`](skills/acceptance-kit/SKILL.md) | Writes the checks that decide whether one slice meets its brief, before the code: visible checks for the builder, hidden holdout cases, controls that prove the kit can fail, and a freeze. |
-| [`build`](skills/build/SKILL.md) | Builds one slice, or fixes a bug reproduction-first: plan, smallest diff, visible checks with their output, a receipt. |
+| [`build`](skills/build/SKILL.md) | Builds one slice, or fixes a bug reproduction-first: plan, failing test cases, smallest diff, visible checks with their output, a security review where the change calls for one, a receipt. |
 | [`evaluate`](skills/evaluate/SKILL.md) | Runs a frozen kit against a candidate and writes the run record. The verdict is read from the exit status and the per-case lines. |
 | [`retro`](skills/retro/SKILL.md) | Writes back what a piece of work taught: a solution note, the strongest guard that would catch it next time, at most one draft for a shared knowledge base. |
 | [`improve`](skills/improve/SKILL.md) | Turns a lesson that came back into a measured change of the toolkit: an eval case first, the change second, scores before and after. You start it and you merge. |

@@ -13,8 +13,10 @@ Every change runs through one loop: look whether it was done before, prepare, bu
 | On a card, in the background | a change in a repository of your own, when a command can show that it is done | "do this in the background", "make a ticket for ..." | `factory-ticket` |
 | In a pane | you want to talk or watch, Claude Code already works there, or the job does not fit a card | "in a pane" | `builder-delegation` |
 | A plan first | a job too big for one change. You approve the plan once, then each part gets a card of its own, and one that builds on another waits for its merge | "make a plan first" | `builder-delegation` |
-| With hidden tests | a revert would not undo a mistake: security, data, something that reaches others at once | "factory mode" | `software-factory` |
+| With hidden tests | a revert would not undo a mistake, such as lost data or a message that is out | "factory mode" | `software-factory` |
 | On the factory itself | you want it to get better | "start an improvement round" | `factory-improvement` |
+
+A security check comes on top when a change touches a login, a secret, a permission, money or input from outside. When the last part of a plan is merged, Hermes runs the checks of all parts together.
 
 A question, a review or a design is no loop. It goes to Claude Code as one prompt, and you get its answer.
 

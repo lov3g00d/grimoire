@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.14.0"
+  version: "0.15.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -41,8 +41,8 @@ A question, an investigation, a review, a design or research is one read-only pr
 | Step | What happens |
 | :- | :- |
 | Size | You look whether a card, a branch or a merged change did it already, and whether the user declined it before. Then you decide whether it is one change or a big task. |
-| Prepare | The builder reads the code, reproduces a bug and picks the approach. |
-| Build | The builder makes the change and runs its checks. |
+| Prepare | The builder reads the code, picks the approach and writes one to five test cases that fail. |
+| Build | The builder makes the change, with the documents that describe it, and runs its checks. |
 | Check | You hold the result against the user's own words. Findings go back, two rounds at most. |
 | Deliver | The builder delivers as far as the user's standing approval goes. The merge is the user's. |
 
@@ -50,7 +50,7 @@ A fork changes where a part runs or adds one. Take the first that fits, on its s
 
 | Fork | Signal | Skill |
 | :- | :- | :- |
-| hidden tests, in panes | "factory mode", or a mistake that a revert would not undo: the change touches security, data, or something that reaches others at once | `software-factory` |
+| hidden tests, in panes | "factory mode", or a mistake that a revert would not undo, such as lost data or a message that is out | `software-factory` |
 | in a pane | the repository belongs to somebody else, the user wants to talk, watch or decide on the way, the builder already works in that repository, or `factory-ticket` says that the job does not fit a card | this one |
 | a plan first | a big task: it holds more than one behaviour that can pass or fail by itself, crosses unrelated parts of the code, or its diff would be too large to review in one sitting | "A big task" below |
 | the factory itself, "a round" | the user asks for the factory to get better | `factory-improvement` |
@@ -58,9 +58,11 @@ A fork changes where a part runs or adds one. Take the first that fits, on its s
 
 Load the named skill with `skill_view` before the first step of its fork. A fork adds evidence or moves the work. It never removes a step, grants a permission or stands in for an approval.
 
+On top of any fork comes a security check when the change touches a login, a secret, a permission, money or input from outside. The prompt asks for `/security-review` before the delivery and for its result in the receipt. When you check such a diff and the receipt holds no result, that is a finding.
+
 ## A big task
 
-1. Send the builder the request with `/brief`, "change nothing" and the order to put the brief into its answer. It cuts the work into slices that can each be merged alone.
+1. Send the builder the request with `/brief`, "change nothing" and the order to put the brief into its answer. It cuts the work into slices that can each be merged alone. Then have it run `/challenge` on the brief and correct what holds.
 2. Show the user the plan: the goal, and one line for each slice with its check. An open choice stands in it with the answer the builder recommends, so ask nothing before it. Ask once for the whole plan. This is the one approval the task needs before its pull requests.
 3. After the yes, save the brief as a file outside the repository and create one card for each slice as `factory-ticket` says, in one go. The user asked for them with that yes. A slice that builds on another is linked to it and waits for its merge. The first one starts by itself.
 4. A slice that does not fit a card runs in a pane when its turn comes. When a slice shows that the plan is wrong, stop and show the user the changed plan.

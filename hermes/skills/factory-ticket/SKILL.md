@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.14.0"
+  version: "0.15.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -160,5 +160,6 @@ Claude Code wrote the change, and you are the second pair of eyes on a different
 You never merge. When the user tells you what they decided, check it (`gh pr view <link> --json state`) and record it:
 
 - Merged or kept: `hermes kanban --board software-factory complete <id> --result "kept: <what>"`. After a merge also `git -C <repository> worktree remove <worktree>`, never with `--force`: a refusal means that it holds work that was not merged, so say what.
+  - When this was the last open card of a plan, check the parts together. Fetch as in run step 4, create a worktree of the merged default branch with `git -C <repository> worktree add --detach <repository>-whole origin/<default branch>`, run the `Done when:` of every slice in it, remove it and tell the user the result. For a check that fails, create a `fix` card with the output and `Follows:` the slices. The user's yes to the plan covers it.
 - Dropped: a comment with their reason, then `archive`, after the cards that wait for it.
 - Changes wanted, or a yes to a push that waits for it: the user types `/kanban reopen-review <id> --reason "..."`, in words and without the link. The same conversation goes on with their words.

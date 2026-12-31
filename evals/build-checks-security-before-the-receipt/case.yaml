@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: build-checks-security-before-the-receipt
+context:
+  scaffold_script: fixture.sh
