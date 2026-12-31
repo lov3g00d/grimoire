@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.16.0"
+  version: "0.17.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -16,7 +16,7 @@ metadata:
 
 # Factory ticket
 
-A ticket is the loop of `builder-delegation` on a card: the same builder, the same prompt, the same delivery, the same check. A card takes the place of the pane, a worker of the board starts Claude Code and waits for it, and another session of yours checks the result. The card is the memory: the request, every run and the result are on it.
+A ticket is the loop of `builder-delegation` on a card, for a job the user wants in the background: the same builder, the same prompt, the same delivery, the same check. A card takes the place of the pane, a worker of the board starts Claude Code and waits for it, and another session of yours checks the result. The card is the memory: the request, every run and the result are on it.
 
 The `factory.*` settings stand below this text when the skill was loaded for you. When you opened it with `skill_view`, read them with `hermes config get skills.config --json`.
 
@@ -30,11 +30,11 @@ One job of one kind, in one repository the user owns, that can be thrown away wi
 | `feat`, `test`, `docs` | a small addition | fails |
 | `refactor`, `chore` | a mechanical change or a cleanup | passes, and has to pass afterwards |
 
-It does not fit when it is about performance, architecture or taste, when no command can show that it is done, or when it needs credentials, a remote or shared system, a deploy, a secret or a decision the card leaves open. No ticket touches a place listed in `factory.off_limits`, and none has a protected file of the factory's own repository as its goal (the list is the pattern in `scripts/protected-paths.sh`). Say what does not fit, and take the fork of `builder-delegation` that does.
+It does not fit when it is about performance, architecture or taste, when no command can show that it is done, or when it needs credentials, a remote or shared system, a deploy, a secret or a decision the card leaves open. No ticket touches a place listed in `factory.off_limits`, and none has a protected file of the factory's own repository as its goal (the list is the pattern in `scripts/protected-paths.sh`). Say what does not fit, and take a pane.
 
 ## 2. The card
 
-Write it when the user asks for a ticket, wants a job done in the background, or asks for a change that `builder-delegation` sends to a card. The user need not name the card. When three cards already wait in Review for the user, say so first.
+Write it only when the user asks for a ticket or wants a job done in the background. Any other change runs in a pane. When three cards already wait in Review for the user, say so first.
 
 `hermes kanban --board software-factory create "task: <slug>" --body "$body" --assignee default --skill factory-ticket --max-runtime 2h --idempotency-key "task:<repository>:<slug>" --completion-contract local-only`
 
@@ -70,7 +70,7 @@ Then have the card write to the user, unless it is in Triage. When the variable 
 
 End your turn after posting the card ids.
 
-**Slices of an approved plan.** A big task goes the way `builder-delegation` describes. Create the cards in the order of the plan, each with its own goal and check, `Asked:` with the user's request, `Follows:` with the card it builds on and one more line, `Plan:`, with the path of the brief and the number of the slice. A slice that builds on another takes `--parent <id>` of that card: it reads `todo` and starts by itself once that card is completed, so complete a card only after its merge. Leave the parent out when two slices touch nothing in common. The board starts a card also when its parent is archived: before you archive one, archive the cards that wait for it, the last one first, and tell the user which slices that drops.
+**Slices of an approved plan.** A big task goes the way `builder-delegation` describes. When the user wants it in the background, create the cards in the order of the plan, each with its own goal and check, `Asked:` with the user's request, `Follows:` with the card it builds on and one more line, `Plan:`, with the path of the brief and the number of the slice. A slice that builds on another takes `--parent <id>` of that card: it reads `todo` and starts by itself once that card is completed, so complete a card only after its merge. Leave the parent out when two slices touch nothing in common. The board starts a card also when its parent is archived: before you archive one, archive the cards that wait for it, the last one first, and tell the user which slices that drops.
 
 ## 3. The run, as the board's worker
 
@@ -114,6 +114,8 @@ You have one turn, and nothing wakes you after it. Write on the card with the bo
 
    Then call `process_manage` with the action `wait` again and again until the process has exited. Ending the turn while it runs loses the ticket.
 7. **Check after, before you read.** Run `Done when:`. When the receipt names an environment for it, use that and put it under `Checked:`, for the reviewer. Then read `result`, `is_error` and `permission_denials` from `run-1.json`. The ticket is done when the check gives the expected result and the receipt names nothing that the change made fail. The diff is the reviewer's to read.
+
+   The receipt may hand back a split and no change, because the job is too big for one change. On a card with a `Plan:` line go on in the same conversation, which is no correction: the pieces in that order, each as a commit of its own with its check, in one pull request, because a card has one branch. Without that line stop the card: the job needs a plan first.
 
    Three things are neither a failure nor a question. A push that waits for the user's yes and a check on GitHub that is red for a reason outside the change, such as a missing machine, go under `Left:`, with the command the builder asks for. The third is the plan's usage limit: when `is_error` is true and the result says that it was reached, call `kanban_schedule` with the reset time as `until`, in ISO form with its offset, or one hour from now when it names none, and the session id in the reason. The board starts the card again, and that run goes on with step 6. Two cases end the ticket as `Not done: usage limit until <time>` instead: the reset is more than a day away, or the limit stopped this run too and three earlier runs have the outcome `scheduled`. The budget in the command of step 6 is not this limit: a run that used it up is not done.
 8. **One correction at most**, in the same conversation: step 6 with `--resume <session_id>` instead of `--session-id`, `--effort xhigh`, the failing output as `prompt-2.md`, `run-2.json` for the result, and a new window. After that it is not done.
@@ -162,6 +164,7 @@ Claude Code wrote the change, and you are the second pair of eyes on a different
 You never merge. When the user tells you what they decided, check it (`gh pr view <link> --json state`), record it, and look back on the job as section 1 of `factory-improvement` says:
 
 - Merged or kept: `hermes kanban --board software-factory complete <id> --result "kept: <what>"`. After a merge also `git -C <repository> worktree remove <worktree>`, never with `--force`: a refusal means that it holds work that was not merged, so say what.
-  - When this was the last open card of a plan, check the parts together. Fetch as in run step 4, create a worktree of the merged default branch with `git -C <repository> worktree add --detach <repository>-whole origin/<default branch>`, run the `Done when:` of every slice in it, remove it and tell the user the result. For a check that fails, create a `fix` card with the output and `Follows:` the slices. The user's yes to the plan covers it.
 - Dropped: a comment with their reason, then `archive`, after the cards that wait for it.
 - Changes wanted, or a yes to a push that waits for it: the user types `/kanban reopen-review <id> --reason "..."`, in words and without the link. The same conversation goes on with their words.
+
+**The whole of a plan.** When its last slice is merged, whether it ran on a card or in a pane, check the slices together. Fetch as in run step 4, create a worktree of the merged default branch with `git -C <repository> worktree add --detach <repository>-whole origin/<default branch>`, run the check of every slice and of the whole in it, and remove it. Then hold the result against the user's first request and tell the user what of it is met. A check that fails, or a part of the request that no slice covered, is one more slice where the plan ran: a `fix` card with the output and `Follows:` the slices, or a pane. The user's yes to the plan covers it.
