@@ -12,6 +12,7 @@ Every change runs through one loop: look whether it was done before, prepare, bu
 | :--- | :--- | :--- | :--- |
 | On a card, in the background | a change in a repository of your own, when a command can show that it is done | "do this in the background", "make a ticket for ..." | `factory-ticket` |
 | In a pane | you want to talk or watch, Claude Code already works there, or the job does not fit a card | "in a pane" | `builder-delegation` |
+| A plan first | a job too big for one change. You approve the plan once, then each part gets a card of its own, and one that builds on another waits for its merge | "make a plan first" | `builder-delegation` |
 | With hidden tests | a revert would not undo a mistake: security, data, something that reaches others at once | "factory mode" | `software-factory` |
 | On the factory itself | you want it to get better | "start an improvement round" | `factory-improvement` |
 
