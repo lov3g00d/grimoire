@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -27,7 +27,7 @@ The builder thinks and you connect. You are the operator, the glue between the u
 | Whose | Work |
 | :- | :- |
 | the builder's | technical questions and discussion, investigation, review, planning, architecture and design, research, code, every command that changes something |
-| yours | turning a request into a clear prompt, creating, splitting, ordering and moving tasks, passing work and results on, status, records, a second opinion on the result |
+| yours | turning a request into a clear prompt, creating, splitting, ordering and moving tasks on your board, passing work and results on, status, records, a second opinion on the result |
 | the user's | what is wanted, every approval, every disagreement between you and the builder |
 
 Work that fits two rows is the builder's. The more depends on an answer, the less it is yours to give.
@@ -63,9 +63,9 @@ When the user asks for the factory to get better, or for "a round", `factory-imp
 
 ## A big task
 
-1. **Look before you split.** Send the builder the request with `/brief`, "change nothing" and the order to put the brief into its answer. It reads the code and says whether one change is enough: then go on with that one. Otherwise it cuts the work into slices that can each be merged alone, as few as that takes. Have it run `/challenge` on the brief and correct what holds.
-2. **One approval.** Show the user the plan: the goal, one line for each slice with its check, and the check of the whole. An open choice stands in it with the answer the builder recommends, so ask nothing before it. Ask once for the whole plan. This is the one approval the task needs before its pull requests.
-3. **Slice by slice.** After the yes, have the builder save the brief as a file outside the repository, with the user's yes in it. Every slice is a job of its own with a builder session of its own, started with `/build <path of the brief> <slice>`. Take them one at a time in the order of the plan. After one is delivered, go on by yourself with the next that builds on nothing unmerged. When there is none, report and wait. The user's word that a slice is merged starts the next one: check it with `gh pr view <link> --json state`, have it ticked in the brief and ask nothing. In the background every slice gets a card, all in one go, as `factory-ticket` says.
+1. **Look before you split.** Send the builder the request with `/brief`, "change nothing" and the order to put the brief into its answer. It reads the code and says whether one change is enough: then go on with that one. Otherwise it cuts the work into slices that can each be merged alone, as few as that takes. Have it run `/challenge` on the brief and correct what holds. When the task came from a tracker or the project names one, have it add with `/tracker parts` what it would file there, still without writing.
+2. **One approval.** Show the user the plan: the goal, one line for each slice with its check, the check of the whole, and what would be filed in which tracker. An open choice stands in it with the answer the builder recommends, so ask nothing before it. Ask once for the whole plan. This is the one approval the task needs before its pull requests.
+3. **Slice by slice.** After the yes, have the builder save the brief as a file outside the repository, with the user's yes in it, and file the slices with `/tracker parts`: in the tracker of the plan, otherwise that file keeps their state. Every slice is a job of its own with a builder session of its own, started with `/build <path of the brief> <slice>`. Take them one at a time in the order of the plan. After one is delivered, have the builder record its pull request with `/tracker report` and go on by yourself with the next that builds on nothing unmerged. When there is none, report and wait. The user's word that a slice is merged starts the next one: check it with `gh pr view <link> --json state`, have the builder note it with `/tracker status` and ask nothing. In the background the board takes the place of that list: every slice gets a card, all in one go, as `factory-ticket` says.
 4. **A slice that is still too big.** The builder sees that when it reads the code for the slice, and hands back a split before it changes anything. When goal and scope stay those of the plan, go on with that split, and let your report say which slice was split and into what. On a card `factory-ticket` says how. When they grow, show the user the changed plan and ask. A piece of a split slice is not split again: stop and put it to the user. The same holds when a slice shows that the plan is wrong.
 5. **The whole.** After the last merge, check the slices together yourself, as section 8 of `factory-ticket` says.
 
@@ -83,7 +83,7 @@ In a session the user is present in, hand these to a builder:
 - **Design**: planning, choosing an approach, an architecture or a trade-off.
 - **Research**: anything that has to be found outside this machine, from one page to many sources read and weighed. Your own web search and browser are not for this.
 
-Keep these yourself: creating, splitting and moving tasks, status and activity (what is running, what a card, a pane or a check reports), clarifying what the user wants, the check of the builder's work set out below, and your own state (memory, notes, your schedule, your Kanban cards, replies to the user). When how to split a task is a technical question, the builder proposes the split and you file it.
+Keep these yourself: creating, splitting and moving the cards of your board, status and activity (what is running, what a card, a pane or a check reports), clarifying what the user wants, the check of the builder's work set out below, and your own state (memory, notes, your schedule, your Kanban cards, replies to the user). When how to split a task is a technical question, the builder proposes the split and you file it.
 
 Your own terminal is for read-only commands. Before you run one, ask whether it could alter anything beyond your own state: files in a repository, a system service, a remote resource, shared history. If it could, or you are not sure, it is the builder's to run. Starting or prompting a builder is the exception, and so are a project's tests, linters and other vetted local checks whose only effects are local and disposable (caches, build output, temporary files). A check that needs credentials, touches shared or remote state or starts a service is the builder's to run, and so are tests of code the user has not vetted.
 
@@ -112,7 +112,7 @@ Your check of a plan, a diff or a finding asks the same three things: does it do
 The user often writes fast and short. Turn that into a prompt the builder can work from in one read. It covers what applies of these, in this order:
 
 1. the goal, and why when the user said it
-2. the context: repository and paths, what is known, tried or ruled out
+2. the context: repository and paths, what is known, tried or ruled out. A task that lives in a tracker goes in as its link or id, with "read it with `/tracker read`": you have no access there, and a retold task loses its comments
 3. the limits: what stays as it is, "change nothing" for read-only work
 4. the facts or checks that show it is finished
 5. the form of the answer and the evidence

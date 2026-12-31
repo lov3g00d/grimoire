@@ -36,7 +36,7 @@ A question, a review or a design is no loop. It goes to Claude Code as one promp
 | Good for | most jobs, and always work in a repository that is not yours | a job you want out of the way, in a repository of your own, when a command can show that it is done |
 | You are asked | in the chat | with a message, and the card waits in Blocked |
 | The chat with Hermes | stays with the job until it is delivered | is free at once |
-| The parts of a plan | one after the other. One that builds on another starts when you say that the first is merged | a card each. One that builds on another waits until you have said that the first is merged |
+| The parts of a plan | in the tracker of the project or in the plan file, and one after the other. One that builds on another starts when you say that the first is merged | a card each. One that builds on another waits until you have said that the first is merged |
 
 **A card you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
 
@@ -53,7 +53,9 @@ You write "README.md does not say how to run the script, add that" in the Hermes
 
 With "in the background" at the end of your sentence step 2 is a card in place of a tab. It holds your sentence word for word, the goal, the check and what stays untouched, and it starts within a minute. Claude Code runs without a window you have to keep open, the review comes from a fresh session of Hermes, and you get one message with the link. Tell Hermes when you have merged: it closes the card and removes the worktree.
 
-**A big job** starts with a plan: the goal, one line for each part with its check, and the check of the whole. After your one yes every part goes through the steps above. A part that turns out to be still too big is split once more, and Hermes tells you so without asking again, unless the job grows beyond what you approved. In a pane each piece gets its own pull request, on a card its own commit. When the last part is merged, Hermes runs all checks together and holds the result against your first sentence.
+**A task from a tracker** starts the same way: "do SHOP-12". Claude Code reads it there, comments included, because Hermes has no access to it.
+
+**A big job** starts with a plan: the goal, one line for each part with its check, the check of the whole, and where the parts are filed. After your one yes every part goes through the steps above. A part that turns out to be still too big is split once more, and Hermes tells you so without asking again, unless the job grows beyond what you approved. In a pane each piece gets its own pull request, on a card its own commit. When the last part is merged, Hermes runs all checks together and holds the result against your first sentence.
 
 Nothing watches GitHub for a merge, so a part that builds on another stands still until you say that the first is merged.
 
@@ -69,7 +71,16 @@ Nothing watches GitHub for a merge, so a part that builds on another stands stil
 
 ## The board
 
-Only jobs in the background and ideas are on it.
+Only jobs in the background and ideas are on it. Every other task lives where its project keeps them, in a tracker such as Linear or in the plan file, and Claude Code writes there with the playbook [`tracker`](../skills/tracker/SKILL.md). The board does the same five things with a task and one more: it starts the work.
+
+| | Plan file | Linear | The board |
+| :--- | :--- | :--- | :--- |
+| Read a task | read the file | open the issue | open the card |
+| File the parts | lines in the plan | sub-issues | cards |
+| One waits for another | "Builds on 1" | "blocked by" | parent card |
+| State | a tick, and a line below | the states of the team | the columns |
+| Report the result | a line below the part | a comment | a comment |
+| Starts the work | no | no | yes |
 
 ```mermaid
 flowchart LR
