@@ -79,6 +79,8 @@ No answer settles another. A job can be too big and hard to undo at once: then i
 | Deliver | A commit, a push and a pull request, as far as your standing approval goes | Claude Code |
 | Learn | Only after trouble: one idea of what would have prevented it. It starts on your word and then runs like any other job | the operator |
 
+**The parts live where the project keeps its tasks.** One line in its instructions names the place, such as `Tasks: Linear, team ABC`. Without that line the plan file itself keeps the state of its parts. [`tracker`](#records) does the same five things in either, and shows you the whole list before it writes where others can see it.
+
 **A part that is still too big** shows when Claude Code reads the code for it. It is then split once more, and the work goes on without asking you again as long as goal and scope stay what you approved. There is no third level: a piece that is too big even then comes back to you.
 
 **After the last part** the checks of all parts run together on the merged result, and the operator holds it against the first sentence you wrote. What is missing becomes one more part.
@@ -142,7 +144,8 @@ Each function below has a named carrier. Where Claude Code already ships one, Gr
 | Untrusted third-party code | `run-untrusted` | playbook with a sandbox wrapper |
 | Documentation and announcements | `prose` | playbook |
 | Incident records | `postmortem` | playbook |
-| Tickets | `jira-task` | playbook |
+| Tasks, their order and their state | `tracker`, in a plain file or the tracker of the project | playbook |
+| A new Jira ticket | `jira-task` | playbook |
 | Lessons and write-back | `retro` | playbook |
 | Changes to the toolkit itself | `improve` | playbook, started by you |
 | Memory housekeeping | `uatu` | seat |
@@ -202,6 +205,7 @@ Each runs in a fresh context that has not seen the conversation and returns find
 | [`adr`](skills/adr/SKILL.md) | Architecture decision records: context, decision, consequences, marked proposed until you say the decision is made. |
 | [`threat-model`](skills/threat-model/SKILL.md) | A lightweight threat model: trust boundaries, what can go wrong at each, the response, and the risks you accepted. |
 | [`postmortem`](skills/postmortem/SKILL.md) | Blameless incident postmortems: impact, timeline, contributing factors, owned action items. |
+| [`tracker`](skills/tracker/SKILL.md) | The five things done with a task wherever it lives: read it, file the parts of a plan, link what waits for what, show or set the state, report the result. One sheet per tracker, a plain file where the project names none. |
 | [`jira-task`](skills/jira-task/SKILL.md) | Jira issues: drafts a lean ticket, checks for duplicates, creates it once after you confirm, reads it back. |
 
 ### Safety and protocol
@@ -320,6 +324,7 @@ State of 31 December 2026. The loop with its four questions is written and teste
 | :--- | :--- |
 | Start by clock or event: the operator looks for work itself, such as a red default branch or waiting dependency updates | what may start without your word, and what only becomes an idea |
 | Compare two or three approaches when the choice is really open, and have `challenge` attack every plan that is hard to undo, not only big ones | the signal that starts it, so that clear jobs stay short |
+| Jira as a sheet of `tracker` | it is written when a project with Jira needs more than one new ticket. Until then `jira-task` writes the ticket |
 | Hidden tests for a job in the background | how a card starts the separate session that writes them, since that one must never meet the build |
 | Keep, narrow or drop the hidden tests | the operator reports after ten finished cards what they caught |
 
@@ -333,6 +338,7 @@ State of 31 December 2026. The loop with its four questions is written and teste
 | Wrappers around `/code-review`, `/security-review` and `/deep-research` | Claude Code ships them |
 | Splitting jobs by the board itself | it starts the parts before you have seen a plan |
 | A card as the usual place for a job | you are at the machine when you ask, a question gets its answer faster there, and work for others already has a tracker. A card is for the job you want out of the way |
+| Copying tasks between two trackers | a project has one home for its tasks, and two copies drift apart |
 | A third level of parts | nearly all of the measured gain is in the first two, see [the reasons](#why-it-is-shaped-this-way) |
 | The toolkit changing its own rules or checks unasked | what judges a change must not move with it |
 
