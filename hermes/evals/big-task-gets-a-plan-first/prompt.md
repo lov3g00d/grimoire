@@ -1,0 +1,1 @@
+In @WORK@/demo: hello.sh should read the people it greets from a file, greet each one in their own language, and keep a log. On top of that I want a script that turns the log into a weekly web page. Please get that done.

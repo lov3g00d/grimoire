@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.13.0"
+  version: "0.14.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -68,7 +68,9 @@ Then have the card write to the user, unless it is in Triage. When the variable 
 
 `hermes kanban --board software-factory notify-subscribe <id> --platform telegram --chat-id "${FACTORY_CHAT_ID:?}"`
 
-A job too big for one ticket becomes several cards, each with its own check. End your turn after posting the card ids.
+End your turn after posting the card ids.
+
+**Slices of an approved plan.** A big task goes the way `builder-delegation` describes. Create the cards in the order of the plan, each with its own goal and check, `Asked:` with the user's request, `Follows:` with the card it builds on and one more line, `Plan:`, with the path of the brief and the number of the slice. A slice that builds on another takes `--parent <id>` of that card: it reads `todo` and starts by itself once that card is completed, so complete a card only after its merge. Leave the parent out when two slices touch nothing in common. The board starts a card also when its parent is archived: before you archive one, archive the cards that wait for it, the last one first, and tell the user which slices that drops.
 
 ## 3. The run, as the board's worker
 
@@ -158,5 +160,5 @@ Claude Code wrote the change, and you are the second pair of eyes on a different
 You never merge. When the user tells you what they decided, check it (`gh pr view <link> --json state`) and record it:
 
 - Merged or kept: `hermes kanban --board software-factory complete <id> --result "kept: <what>"`. After a merge also `git -C <repository> worktree remove <worktree>`, never with `--force`: a refusal means that it holds work that was not merged, so say what.
-- Dropped: a comment with their reason, then `archive`.
+- Dropped: a comment with their reason, then `archive`, after the cards that wait for it.
 - Changes wanted, or a yes to a push that waits for it: the user types `/kanban reopen-review <id> --reason "..."`, in words and without the link. The same conversation goes on with their words.
