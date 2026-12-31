@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.11.1"
+  version: "0.12.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -38,6 +38,8 @@ Write it when the user asks for a ticket or wants a job done in the background. 
 
 `hermes kanban --board software-factory create "task: <slug>" --body "$body" --assignee default --skill factory-ticket --max-runtime 2h --idempotency-key "task:<repository>:<slug>" --completion-contract local-only`
 
+`local-only` means only that the board checks no pull request before a card is done. It is no limit on the job: a ticket ends in a pull request wherever the user's standing approval to the builder covers one, and taking in updates that wait as pull requests fits like any other job.
+
 Put the body into the variable `body` first, in the same call. Inside the command itself, the user's words can look like a command that is refused.
 
 | The job comes from | Create it | Then |
@@ -59,7 +61,7 @@ The body, with these labels:
 - `Kind:` one of the kinds above
 - `Goal:` the outcome in one or two sentences
 - `Done when:` a test runner, a script of the repository or one plain command that can fail, and its expected result. No inline code such as `python3 -c` or `bash -c`: the run would need an approval nobody can give
-- `Out of scope:` what stays untouched
+- `Out of scope:` what stays untouched. Set no limit on commits, pushes or pull requests that the user did not set, here or in any other field: how far the delivery goes is the builder's to know
 - `Follows:` ids of earlier cards this one builds on, or none
 
 Then have the card write to the user, unless it is in Triage. When the variable is not set, say that this card sends no message:
@@ -89,8 +91,10 @@ You have one turn, and nothing wakes you after it. Write on the card with the bo
    `git -C <repository> worktree add --no-track -b <kind>/<slug> <repository>-<slug> <start>`
 
    The unused one of step 3 moves to the start instead: `git -C <worktree> merge --ff-only <start>`. Your own terminal makes no other change.
-5. **Check before.** Run the command under `Done when:` in the worktree and compare it with the table in section 1. When it cannot run, or its result is not the one the table expects, stop the card and do not start Claude Code.
-6. **Run Claude Code.** Write the prompt to `$HERMES_KANBAN_WORKSPACE/prompt-1.md` with the file tool. It is the prompt `builder-delegation` sets out, made from the card's fields and the output of step 5, with what earlier reports say about this job under the heading `From earlier tickets`. It asks for `/build` with a receipt and ends with these words:
+5. **Check before.** Run the command under `Done when:` in the worktree and compare it with the table in section 1. When it passes and the table expects a failure, the work may be done already: stop the card and do not start Claude Code.
+
+   When it fails although the table expects a pass, fails for another reason than the card gives, or cannot run, go on with step 6. The cause is the builder's to find, so name none yourself: the prompt holds the output and asks for the cause first. A cause outside the repository, such as a tool of another version than the repository asks for, does not stop the job: the receipt then names the same check with the right environment and its result before and after. For a cause in the repository that the card does not cover, the builder changes nothing and reports it, and you stop the card with that report.
+6. **Run Claude Code.** Write the prompt to `$HERMES_KANBAN_WORKSPACE/prompt-1.md` with the file tool. It is the prompt `builder-delegation` sets out, made from the card's fields and the output of step 5, with what earlier reports say about this job under the heading `From earlier tickets`. The user's comments go in word for word, and where one differs from the card, the comment holds, also when it asks for a pull request. It asks for `/build` with a receipt and ends with these words:
 
    > This run is headless: nobody reads along, answers or wakes you again. The worktree and its branch were made for this job. Deliver as far as a standing approval in your own instruction files goes, and leave the change in the working tree when you have none. When you open a pull request, wait in this run until its checks have finished, 30 minutes at most, correct what they find, and name the link in the receipt.
 
@@ -107,7 +111,7 @@ You have one turn, and nothing wakes you after it. Write on the card with the bo
    It is only a window: when a command fails, go on without it.
 
    Then call `process_manage` with the action `wait` again and again until the process has exited. Ending the turn while it runs loses the ticket.
-7. **Check after, before you read.** Run `Done when:`. Then read `result`, `is_error` and `permission_denials` from `run-1.json`. The ticket is done when the check gives the expected result and the receipt names nothing that the change made fail. The diff is the reviewer's to read.
+7. **Check after, before you read.** Run `Done when:`. When the receipt names an environment for it, use that and put it under `Checked:`, for the reviewer. Then read `result`, `is_error` and `permission_denials` from `run-1.json`. The ticket is done when the check gives the expected result and the receipt names nothing that the change made fail. The diff is the reviewer's to read.
 
    Three things are neither a failure nor a question. A push that waits for the user's yes and a check on GitHub that is red for a reason outside the change, such as a missing machine, go under `Left:`, with the command the builder asks for. The third is the plan's usage limit: when `is_error` is true and the result says that it was reached, call `kanban_schedule` with the reset time as `until`, in ISO form with its offset, or one hour from now when it names none, and the session id in the reason. The board starts the card again, and that run goes on with step 6. Two cases end the ticket as `Not done: usage limit until <time>` instead: the reset is more than a day away, or the limit stopped this run too and three earlier runs have the outcome `scheduled`. The budget in the command of step 6 is not this limit: a run that used it up is not done.
 8. **One correction at most**, in the same conversation: step 6 with `--resume <session_id>` instead of `--session-id`, `--effort xhigh`, the failing output as `prompt-2.md`, `run-2.json` for the result, and a new window. After that it is not done.
@@ -147,7 +151,7 @@ Never pass a flag that turns off permission checks, and never export an API key.
 Claude Code wrote the change, and you are the second pair of eyes on a different model. Make the check that `builder-delegation` sets out for a diff: the card is the request, `Asked:` holds the user's own words, and the diff runs from the start commit to the worktree. Run `Done when:` as well, and change nothing. The skill `sdlc-review` is loaded too. Its three verdicts do not hold here: these two replace them, and you never complete the card.
 
 - **Send it back** when a finding has to go back to the builder, and no run with the outcome `changes_requested` is newer than the user's last comment that starts with `UNBLOCK:` or `CHANGES REQUESTED:`. Post the findings as a comment, each with its file, line and what would settle it, then call `kanban_request_changes`. The board starts the ticket again.
-- **Hand it to the user** in every other case. Post a comment that starts with `Review:` and holds what you checked and every open finding, or `no findings`. Then call `kanban_request_review` with the reviewer `user`. The summary is one line of at most 200 characters, because the message holds nothing else: the link from the `metadata` of the last run or the push that waits for the user's yes, every check on GitHub that is not green (`gh pr checks <link>`), the result, the number of open findings.
+- **Hand it to the user** in every other case. Post a comment that starts with `Review:` and holds what you checked and every open finding, or `no findings`. The pull request appears there by its number only, also inside a command you quote. Then call `kanban_request_review` with the reviewer `user`. The summary is one line of at most 200 characters, because the message holds nothing else: the link from the `metadata` of the last run or the push that waits for the user's yes, every check on GitHub that is not green (`gh pr checks <link>`), the result, the number of open findings.
 
 ## 8. After the review
 
