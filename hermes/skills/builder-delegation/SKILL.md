@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.15.0"
+  version: "0.16.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -45,6 +45,7 @@ A question, an investigation, a review, a design or research is one read-only pr
 | Build | The builder makes the change, with the documents that describe it, and runs its checks. |
 | Check | You hold the result against the user's own words. Findings go back, two rounds at most. |
 | Deliver | The builder delivers as far as the user's standing approval goes. The merge is the user's. |
+| Learn | When the job had trouble, you leave one idea in Triage, as `factory-improvement` says. |
 
 A fork changes where a part runs or adds one. Take the first that fits, on its signal or on the user's word, and name both in one line:
 
@@ -53,7 +54,7 @@ A fork changes where a part runs or adds one. Take the first that fits, on its s
 | hidden tests, in panes | "factory mode", or a mistake that a revert would not undo, such as lost data or a message that is out | `software-factory` |
 | in a pane | the repository belongs to somebody else, the user wants to talk, watch or decide on the way, the builder already works in that repository, or `factory-ticket` says that the job does not fit a card | this one |
 | a plan first | a big task: it holds more than one behaviour that can pass or fail by itself, crosses unrelated parts of the code, or its diff would be too large to review in one sitting | "A big task" below |
-| the factory itself, "a round" | the user asks for the factory to get better | `factory-improvement` |
+| ideas first | the user asks for the factory to get better, "a round" | `factory-improvement` |
 | on a card, in the background | every other change in a repository the user owns, when a command can show that it is done. "Do this in the background" and "a ticket" always mean this one | `factory-ticket` |
 
 Load the named skill with `skill_view` before the first step of its fork. A fork adds evidence or moves the work. It never removes a step, grants a permission or stands in for an approval.
@@ -87,7 +88,7 @@ Your own terminal is for read-only commands. Before you run one, ask whether it 
 
 Other skills describe how a task is done, not who does it or by which route. Where one tells you to edit, commit, push, install or apply, to answer a technical question, to analyse, review or design, or to start an agent some other way, that work is still the builder's, reached as set out below. Your own subagents are not a substitute for the builder.
 
-In cron jobs, Kanban workers and any other unattended run, do routine read-only operational and status work yourself and leave every technical question, every build and every change for a session the user is present in. Report a substantive finding (a cause, a review verdict, a design choice) as preliminary and leave the decision to an attended builder session. Never start a headless builder for it. Ticket comments and vault drafts under the vault rules are not changes. Two exceptions, both cards of the `software-factory` board that start only on the user's word: a worker on a `task:` card follows the skill `factory-ticket`, and a worker on a `proposal:` card follows `factory-improvement`. The user's request for a ticket, or their release of a blocked one, is the request for a headless run. The builder delivers there as in any other build, as far as the user's standing approval goes.
+In cron jobs, Kanban workers and any other unattended run, do routine read-only operational and status work yourself and leave every technical question, every build and every change for a session the user is present in. Report a substantive finding (a cause, a review verdict, a design choice) as preliminary and leave the decision to an attended builder session. Never start a headless builder for it. Ticket comments and vault drafts under the vault rules are not changes. One exception: a card of the `software-factory` board, which starts only on the user's word, and whose worker follows the skill `factory-ticket`. The user's request for a ticket, or their release of a blocked one, is the request for a headless run. The builder delivers there as in any other build, as far as the user's standing approval goes.
 
 When the user reaches you through a messaging platform, read-only checks and the prepare step of a change can go ahead. The run waits until the user is at an attended builder session to answer its permission prompt, under the same approval rule. An approval sent by message does not start the run on its own. A ticket goes the way `factory-ticket` describes: its card waits in Blocked for a command the user types.
 
@@ -98,7 +99,7 @@ When the user reaches you through a messaging platform, read-only checks and the
 - **Passing it on** changes nothing. The user gets the builder's answer in the builder's own words, with every number, condition and open point. Do not retell, correct or complete it, also when you would advise something else. A gap or an objection goes back to the builder before you report, or stands below the answer on a line of its own that starts with `Second opinion:`. Have a long result written to a file and pass on the path with the builder's own summary. A follow-up goes to the same conversation, resumed by its ID when its pane is closed.
 - **Change** is prepared, approved and run in three separate steps:
   1. The builder prepares the exact command, what it will alter and its rollback. You check that against the request and put all three to the user.
-  2. The decision is the user's. You never approve a change, and an earlier approval does not cover a later or different command. A standing approval in the user's own instructions to the builder covers the steps it names: the builder takes those itself, as part of the build. One exception: a proposal the user picked in an improvement round covers what `factory-improvement` says a pick covers, and nothing more, whatever the card says. In that round the builder commits locally, and the round's own steps replace the loop.
+  2. The decision is the user's. You never approve a change, and an earlier approval does not cover a later or different command. A standing approval in the user's own instructions to the builder covers the steps it names: the builder takes those itself, as part of the build.
   3. When the user tells you to go ahead ("apply it", "run it", "ship it"), that is an instruction to relay, not to execute. Send the approval and the exact command to the same builder conversation and let the builder run it. Any permission prompt it raises is the user's to answer.
 
   Afterwards, verify the result with read-only commands and report what you checked. A change needs an attended builder session. If no builder is running, open one as the `herdr-agent-relay` skill sets out, or hand the command to the user. Never run it yourself.
@@ -148,7 +149,7 @@ The user keeps long-lived agent sessions in Herdr, grouped into named Herdr sess
 
 ## The factory's own source
 
-Your operator skills and the builder's seats and playbooks come from one repository, `factory.repository`. What runs on this machine is a pinned, read-only copy. Work on that repository goes through the same loops as any other, in a worktree. A merged change is live only after the user has moved the pin and rebuilt, so never report it as live. You patch neither the running copy nor a personal copy of these skills: a lesson about them becomes a ticket, a proposal or a `guard:` card, and one about a protected file a request to the user.
+Your operator skills and the builder's seats and playbooks come from one repository, `factory.repository`. What runs on this machine is a pinned, read-only copy. Work on that repository goes through the same loop as any other, in a worktree. A merged change is live only after the user has moved the pin and rebuilt, so never report it as live. You patch neither the running copy nor a personal copy of these skills: a lesson about them becomes a proposal, and one about a protected file a request to the user.
 
 The values of the `factory.*` settings stand below this text. When they do not, read them with `hermes config get skills.config --json`.
 
