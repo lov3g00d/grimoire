@@ -21,10 +21,11 @@ Stop if the brief is still marked `draft`. Stop if this session wrote, read or r
 1. **Read the brief.** Restate the acceptance criteria and the slice you are building. If a criterion cannot be met, or the brief contradicts the code, stop and say so. That is a valid result.
 2. **Record the base.** Note the commit and the state of the tree you start from.
 3. **Plan first.** List the files you will touch and the check behind each criterion. Show the plan and wait when the user is in the conversation and has not said to run through. When you were delegated to, or the request says the run is headless, put the plan at the top of the receipt and carry on.
-4. **For a bug, reproduce before you fix.** Write the smallest test that fails for the reported reason and show it failing. Find the cause on the real path before you patch. The test confirms the fix; it is not a target to steer the patch toward.
-5. **Implement.** The smallest diff that meets the criteria, in the conventions of the code around it. One slice, no adjacent cleanup.
+4. **Write the test cases before the code.** One to five, for the criteria that no existing check covers, beside the repository's own tests and in their style. Show them failing for the right reason. A change without behaviour, such as a text, needs none. For a bug, reproduce before you fix: the smallest test that fails for the reported reason. Find the cause on the real path before you patch. The test confirms the fix; it is not a target to steer the patch toward.
+5. **Implement.** The smallest diff that meets the criteria, in the conventions of the code around it. One slice, no adjacent cleanup. A document in the repository that describes what you changed is part of the change.
 6. **Run the visible checks.** The repository's tests, linters and type checks, any check the brief names, and the acceptance checks that were placed in the repository for this slice, with the command that runs them, when one came with them. Record each command and its exit status.
-7. **Hand back a receipt** in the [protocol](../protocol/SKILL.md)'s shape, with its labels as written.
+7. **Check the security of a change that touches** a login, a secret, a permission, money or input from outside. Run the built-in `/security-review` and correct what holds. By itself it reads only commits against the default branch of the remote. Give it the changed files as its argument, and say that it reads them in the working tree, when something is not committed or there is no remote.
+8. **Hand back a receipt** in the [protocol](../protocol/SKILL.md)'s shape, with its labels as written.
 
 ## Rules
 
