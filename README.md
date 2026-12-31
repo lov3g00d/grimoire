@@ -36,18 +36,27 @@ Every change goes through the same steps. What differs from job to job is a fork
 
 ```mermaid
 flowchart TD
-  ask([You ask]) --> size{Size}
-  size -- one change --> prepare[Prepare]
-  size -- too big --> plan([A plan, you approve it once])
-  plan -- each part on a card of its own --> prepare
-  prepare --> build[Build]
-  build --> check[Check]
-  check -- findings, two rounds at most --> build
-  check --> deliver[Deliver]
-  deliver --> merge([You merge])
-  merge -- there was trouble --> learn[One idea on the board]
-  learn -. only on your word .-> size
+  ask([You ask]) --> size{Size and fork}
+  size -- a mistake cannot be undone --> hidden[Hidden tests are written first]
+  size -- you want to talk or watch --> pane[In a pane]
+  size -- too big for one change --> plan([A plan, you approve it once])
+  size -- make the factory better --> ideas([Ideas, you pick])
+  size -- everything else --> card[On a card, in the background]
+  plan -- each part --> card
+  ideas --> card
+  hidden --> prepare
+  pane --> prepare
+  card --> prepare
+  prepare[Prepare] --> build[Build] --> check{Check}
+  check -- findings go back --> build
+  check --> deliver[Deliver] --> merge([You merge])
+  merge -- there was trouble --> learn[Learn: one idea on the board]
+  learn -. only on your word .-> ask
+  classDef you fill:#fbe6d8,stroke:#b4480f,color:#17262b
+  class ask,plan,ideas,merge you
 ```
+
+Orange is what waits for you. The rest runs by itself, unless it has a question that changes the work.
 
 | Step | What happens | Carried by |
 | :--- | :--- | :--- |

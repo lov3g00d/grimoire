@@ -58,6 +58,26 @@ A big job starts with a plan in place of step 2. After your one yes every part g
 
 ## The board
 
+```mermaid
+flowchart LR
+  triage([Triage]) -- you ask for it --> ready[Ready]
+  todo[Todo] -- the part before it is closed --> ready
+  ready --> progress[In progress]
+  progress --> second[Review by Hermes]
+  second -- a defect, once --> ready
+  second --> yours([Review for you])
+  yours -- you merged --> done[Done]
+  yours -- you want a change --> ready
+  progress -- one question --> blocked([Blocked])
+  blocked -- your answer --> ready
+  progress -- usage limit --> scheduled[Scheduled]
+  scheduled -- after the reset --> ready
+  classDef you fill:#fbe6d8,stroke:#b4480f,color:#17262b
+  class triage,yours,blocked you
+```
+
+Orange is what waits for you.
+
 | Column | What it means | Who moves the card on |
 | :--- | :--- | :--- |
 | Triage | An idea of Hermes, or a card that was blocked twice. Nothing happens until you ask for it | Hermes, with a new card. A proposal you move to Ready yourself |
