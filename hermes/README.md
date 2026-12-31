@@ -6,7 +6,7 @@ This part is optional. The Claude Code part neither needs it nor mentions it, an
 
 ## The loop
 
-Every change runs through one loop: look whether it was done before, prepare, build, check, deliver. You ask at the start and merge at the end. Hermes picks the forks from the job itself, and you can name one:
+Every change runs through one loop: look whether it was done before, prepare, build, check, deliver, learn. You ask at the start and merge at the end. Hermes picks the forks from the job itself, and you can name one:
 
 | Fork | When | You can say | Skill |
 | :--- | :--- | :--- | :--- |
@@ -14,7 +14,7 @@ Every change runs through one loop: look whether it was done before, prepare, bu
 | In a pane | you want to talk or watch, Claude Code already works there, or the job does not fit a card | "in a pane" | `builder-delegation` |
 | A plan first | a job too big for one change. You approve the plan once, then each part gets a card of its own, and one that builds on another waits for its merge | "make a plan first" | `builder-delegation` |
 | With hidden tests | a revert would not undo a mistake, such as lost data or a message that is out | "factory mode" | `software-factory` |
-| On the factory itself | you want it to get better | "start an improvement round" | `factory-improvement` |
+| Ideas first | you want the factory to get better | "start an improvement round" | `factory-improvement` |
 
 A security check comes on top when a change touches a login, a secret, a permission, money or input from outside. When the last part of a plan is merged, Hermes runs the checks of all parts together.
 
@@ -22,9 +22,9 @@ A question, a review or a design is no loop. It goes to Claude Code as one promp
 
 `herdr-agent-relay` is how Hermes opens and prompts the panes, in [Herdr](https://github.com/herdrdev/herdr).
 
-The first two differ only in where the work runs: the same Claude Code, prompt, rules and check. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. With hidden tests nothing is committed before they have passed. An improvement round ends with local commits on its own branch, whatever the standing approval says.
+The first two differ only in where the work runs: the same Claude Code, prompt, rules and check. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. With hidden tests nothing is committed before they have passed. A job that had trouble leaves one idea in Triage, which starts only on your word and then runs like any other job.
 
-Cards and improvement rounds run on the board. **A change you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas and proposals for an improvement round wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
+**A change you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
 
 ## The board
 
@@ -137,7 +137,7 @@ The version that runs is pinned and read-only. It takes a ticket or a proposal a
 
 ```text
 running version
-  -> ticket or improvement round on this repository
+  -> ticket or picked proposal on this repository
   -> change in a worktree, checks, report on the card
   -> you merge
   -> you move the pin and rebuild
@@ -146,7 +146,7 @@ running version
 
 - **You decide at three points:** what is asked for, what is merged, and when the pin moves.
 - **Claude Code publishes its own work**, in a pane and in the background alike, as far as your standing approval goes. Hermes publishes nothing: the machine refuses it every push.
-- **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. Such a change is a pull request of its own, merged before the text it judges. A round may not touch them at all.
+- **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. Such a change is a pull request of its own, merged before the text it judges.
 - **Going back** is the previous pin and a rebuild that does not move it again. It holds until the next update, so revert the change here too. When a bad version leaves Hermes unusable, open Claude Code in this repository directly.
 - **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and make the same change in a session with Claude Code: only `herdr-agent-relay` can change through a ticket. Approving it creates a personal copy that hides the pinned one from then on.
 - **Real work comes first.** The rounds learn from failures in real tasks. Without those there is little to improve.

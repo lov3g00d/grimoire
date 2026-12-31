@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.15.0"
+  version: "0.16.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -125,6 +125,8 @@ Never put the link into a comment: for a day afterwards the board may not start 
 
 ## 4. The factory's own repository
 
+A card titled `proposal:` is a ticket for this repository: section 4 of `factory-improvement` says what its prompt adds, so load that skill with `skill_view` before run step 6.
+
 `factory.repository` fits like any other, with one step more. After every step 7, run `scripts/protected-paths.sh <worktree> <start commit>` from this skill's folder, with the commit id you recorded and not a branch name. Exit 0 is clean. On exit 1 it prints the files the change touches that judge a change or hold a boundary: hand the card to the reviewer `user` as `stopped: protected files`, with the link when there is one, do not block it, and list them under `Left:`. They change in a pull request of their own from an attended session, merged before the text they judge. Exit 2 means it could not tell: do the same and say so.
 
 ## 5. Stopping a card
@@ -157,7 +159,7 @@ Claude Code wrote the change, and you are the second pair of eyes on a different
 
 ## 8. After the review
 
-You never merge. When the user tells you what they decided, check it (`gh pr view <link> --json state`) and record it:
+You never merge. When the user tells you what they decided, check it (`gh pr view <link> --json state`), record it, and look back on the job as section 1 of `factory-improvement` says:
 
 - Merged or kept: `hermes kanban --board software-factory complete <id> --result "kept: <what>"`. After a merge also `git -C <repository> worktree remove <worktree>`, never with `--force`: a refusal means that it holds work that was not merged, so say what.
   - When this was the last open card of a plan, check the parts together. Fetch as in run step 4, create a worktree of the merged default branch with `git -C <repository> worktree add --detach <repository>-whole origin/<default branch>`, run the `Done when:` of every slice in it, remove it and tell the user the result. For a check that fails, create a `fix` card with the output and `Follows:` the slices. The user's yes to the plan covers it.
