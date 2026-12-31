@@ -14,7 +14,8 @@ A Claude Code plugin with its own single-plugin marketplace, and beside it the i
 - `tests/check-skills.sh`: checks every `SKILL.md` for a matching `name`, a `description` inside the format limit, and local links that resolve. It does not check the tighter budget set below and does not read `agents/`. `tests/test-check-skills.sh` holds its tests.
 - `.claude-plugin/plugin.json`: plugin manifest and version.
 - `.claude-plugin/marketplace.json`: marketplace entry pointing at this repo.
-- `README.md`: the public index of seats and playbooks.
+- `README.md`: the idea, the loop, the index of seats and playbooks, the reasons, and the state with the roadmap.
+- `docs/install.md`: the ways to install the toolkit, and the versions it was checked with.
 - `hermes/`: the operator part, with its own `skills/`, `evals/`, `tests/` and `README.md`. A plugin install copies the folder and ignores it.
 - `tests/check-text.sh`: fails when the Claude Code part names the operator, and on a long dash anywhere.
 - `.github/workflows/check.yml`: runs the checks that need no model, and installs the plugin on a clean machine.
@@ -63,7 +64,7 @@ A seat file opens with a paragraph that says what it takes in and hands back, th
 ## The operator part
 
 - The dependency goes one way. A skill under `hermes/` may name seats and playbooks. They never name it.
-- One loop, one skill. A worker of the board loads the skill of its card and nothing else, so everything the loop needs is in that skill or in `builder-delegation`, which every session loads.
+- There is one loop, and `builder-delegation` holds it. Every session loads that skill. A skill beside it holds only what its fork adds. A worker of the board loads the skill of its card and nothing else by itself, so what a card needs is in one of the two.
 - Permissions, limits, models and services are the machine's and never go here. A rule the machine can enforce gets a line in `hermes/tests/must-refuse.txt`; the text states it as well.
 - No path, account or model of one machine in the text. A value that differs between machines is a `factory.*` setting, declared under `metadata.hermes.config`. Hermes shows it only for a skill it loaded itself, so the text also names the command that reads it.
 - Frontmatter holds the fields of the Agent Skills specification: `name`, `description`, `license`, `metadata`. The version goes under `metadata`. Hermes shows the first 60 characters of a description in its index.
@@ -120,6 +121,9 @@ The scores that back a change come from three runs before it and three after it.
 
 ## README and version
 
+- The two READMEs say what this repository is and where it goes, and an agent that starts here plans from them. A change to the idea, the loop, a fork, a skill or what waits for the owner changes `README.md` or `hermes/README.md` in the same pull request.
+- "State and roadmap" in `README.md` is the only list of plans. Whoever finishes, adds or drops an item changes it there. Move the date with it, and list something as proven only when it ran on real work. An item under "Turned down" comes back only with new evidence and the owner's word.
+- The READMEs describe and the skills decide. Where they differ, the skill holds and the README is a bug.
 - Every seat and playbook has exactly one linked row in `README.md`. Add, rename or remove the row in the same change, and keep the department table in step.
 - `version` in `.claude-plugin/plugin.json` pins what installed users get, so a change they should receive needs a bump: minor for a new, removed or behavior-changing seat or playbook, patch for wording fixes.
 - A plugin install elsewhere gets what the default branch holds. A release is the bump, the merge to the default branch and a tag, in that order.
