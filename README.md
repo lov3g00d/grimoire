@@ -1,16 +1,109 @@
 # Grimoire
 
-An engineering toolkit for [Claude Code](https://code.claude.com/docs/en/overview): a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow. Each part works alone, in any repository and on any machine. Run in order by you or by an operator, the same parts make a software factory. The toolkit does not run that order itself. [`hermes/`](hermes/README.md) holds the instructions for one operator that does. They are optional, and an install of the toolkit ignores them.
+A small software factory in one repository. You ask for a change and merge the result. In between, one loop does the work and proves it with checks that ran.
 
-A role earns a file only when it changes results: by running something, by working in a separate context, or by holding a tool boundary. Roles that only add an opinion are left out, and [the reasons](#why-it-is-shaped-this-way) are cited.
+It has two parts:
+
+- **The toolkit** (`agents/`, `skills/`) is for [Claude Code](https://code.claude.com/docs/en/overview): a few seats that hold a boundary, playbooks that any session can load, and one protocol they all follow. They work in any repository and on any machine with Claude Code, with no operator.
+- **The operator** ([`hermes/`](hermes/README.md)) is optional. It holds the instructions for one agent that runs the toolkit in order: it takes your request, starts Claude Code, checks the result and keeps the record. An install of the toolkit ignores it.
+
+**Contents:** [The idea](#the-idea) · [The loop](#the-loop) · [Where to read next](#where-to-read-next) · [How it is organised](#how-it-is-organised) · [The department](#the-department) · [Seats](#seats) · [Playbooks](#playbooks) · [The line with hidden tests](#the-line-with-hidden-tests) · [How it learns](#how-it-learns) · [Under an operator](#under-an-operator) · [Extend it](#extend-it) · [Why it is shaped this way](#why-it-is-shaped-this-way) · [State and roadmap](#state-and-roadmap) · [Measure it](#measure-it) · [Install](#install) · [Use](#use)
+
+## The idea
+
+You should be able to hand over a job and come back to a pull request. You are asked when your answer changes the work, and not at every step.
+
+```mermaid
+flowchart LR
+  you([You]) -- a request --> operator[Operator]
+  operator -- a clear prompt --> claude[Claude Code with the toolkit]
+  claude -- a change and its evidence --> operator
+  claude -- pull request --> merge([You merge])
+  operator -- a review, or one question --> you
+```
+
+Five rules hold it together:
+
+1. **The one who builds does the thinking.** Claude Code answers the technical questions, plans, writes the code and delivers. The operator is glue: it passes on, checks and records. It writes no code and approves nothing.
+2. **You are asked only when it matters:** a big job needs its plan approved, two answers would lead to different work, or a step goes beyond what you approved in advance. The merge is always yours.
+3. **Nothing counts as done without a check that ran.** A reviewer can send work back. It cannot pass work by reading it, and what no check covers is listed as not verified.
+4. **Small jobs take the short way.** A step is added when the job calls for it and not because it exists.
+5. **The dependency goes one way.** The operator knows the toolkit. The toolkit does not know the operator, so it can be installed without one or run by another.
+
+## The loop
+
+Every change goes through the same steps. What differs from job to job is a fork: a part that is added, or another place to work.
+
+```mermaid
+flowchart TD
+  ask([You ask]) --> size{Size and fork}
+  size -- a mistake cannot be undone --> hidden[Hidden tests are written first]
+  size -- you want to talk or watch --> pane[In a pane]
+  size -- too big for one change --> plan([A plan, you approve it once])
+  size -- make the factory better --> ideas([Ideas, you pick])
+  size -- everything else --> card[On a card, in the background]
+  plan -- each part --> card
+  ideas --> card
+  hidden --> prepare
+  pane --> prepare
+  card --> prepare
+  prepare[Prepare] --> build[Build] --> check{Check}
+  check -- findings go back --> build
+  check --> deliver[Deliver] --> merge([You merge])
+  merge -- there was trouble --> learn[Learn: one idea on the board]
+  learn -. only on your word .-> ask
+  classDef you fill:#fbe6d8,stroke:#b4480f,color:#17262b
+  class ask,plan,ideas,merge you
+```
+
+Orange is what waits for you. The rest runs by itself, unless it has a question that changes the work.
+
+| Step | What happens | Carried by |
+| :--- | :--- | :--- |
+| Size | Was it done or declined before? One change, or too big for one? | the operator |
+| Prepare | Read the code, pick the approach, write one to five test cases that fail. A change to a text needs none | `build` |
+| Build | The smallest change that passes, with the documents that describe it | `build` |
+| Check | A reviewer that did not build it holds the result against your own words | the operator, which runs on another model where the machine has one |
+| Deliver | A commit, a push and a pull request, as far as your standing approval goes | Claude Code |
+| Learn | Only after trouble: one idea of what would have prevented it | the operator |
+
+On a card the pull request opens before the operator's review, and the message that asks you to merge comes after it.
+
+The first fork that fits is taken:
+
+| Fork | When | What it adds |
+| :--- | :--- | :--- |
+| 1. Hidden tests | a revert would not undo a mistake, or you say "factory mode" | tests by a session that never sees the change, [the line below](#the-line-with-hidden-tests) |
+| 2. In a pane | you want to talk or watch, the repository is somebody else's, a session already works there, or the job does not fit a card | a session you can see and answer |
+| 3. A plan first | the job is too big for one change | `brief` cuts it into parts, `challenge` attacks the plan, you approve once. A part that builds on another waits for its merge, and after the last one all checks run together |
+| 4. Ideas first | you want the factory itself to get better | proposals with their evidence, of which you pick |
+| 5. On a card, in the background | every other change in a repository of your own | the job runs without a window you have to keep open |
+
+On top of any fork comes the built-in `/security-review`, when the change touches a login, a secret, a permission, money or input from outside.
+
+The steps and forks are written down in [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md), and what fits a card in [`factory-ticket`](hermes/skills/factory-ticket/SKILL.md). Those files are what the operator follows. The [operator's README](hermes/README.md) shows the same loop from your side: what you say, what the board shows and what waits for you. Without an operator you walk the same steps by hand: `/brief`, `/build`, `/code-review`.
+
+## Where to read next
+
+| You want to | Read |
+| :--- | :--- |
+| Use the toolkit in Claude Code | [Install](#install) and [Use](#use) |
+| Run the factory | [`hermes/README.md`](hermes/README.md) |
+| Change this repository, as a person or an agent | [`AGENTS.md`](AGENTS.md), then the rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md) |
+| Know what is planned and what was turned down | [State and roadmap](#state-and-roadmap) |
+| Change how the loop works | [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md) and the skill of the fork. Both are protected files, so the change is a pull request of its own that the owner asked for |
+| Change how a step is done | the playbook of that step under [Playbooks](#playbooks) |
+| See what is tested | `evals/` for the toolkit, `hermes/evals/` for the operator: one folder per behaviour, named after it |
 
 ## How it is organised
 
 | Part | What it is | When it exists |
 | :--- | :--- | :--- |
-| **Seat** (`agents/`) | A subagent with its own context, tool list and return shape. The QA seat also runs as a session of its own. | Only when a role needs its own context or its own tool boundary |
+| **Seat** (`agents/`) | A subagent with its own context and return shape, and a tool list where the role is narrow. The QA seat also runs as a session of its own. | Only when a role needs its own context or its own tool boundary |
 | **Playbook** (`skills/`) | A procedure or a set of domain rules with a fixed output. Most load into the session that does the work. Checkers run in a fresh context with the file-editing tools denied. | For anything repeatable |
 | **Protocol** (`skills/protocol/`) | The approval boundary, the handoff brief, three return shapes and four evidence marks. Seats preload it when delegated to. `jarvis`, `stark` and `karnak` load it first when they run as the session. | Once |
+
+A role earns a file only when it changes results: by running something, by working in a separate context, or by holding a tool boundary. Roles that only add an opinion are left out, and [the reasons](#why-it-is-shaped-this-way) are cited.
 
 Knowledge lives in playbooks, so it travels to whoever does the work. A seat stays thin: what it takes in, the boundary it holds, what it hands back.
 
@@ -114,9 +207,9 @@ Each runs in a fresh context that has not seen the conversation and returns find
 | [`run-untrusted`](skills/run-untrusted/SKILL.md) | Runs code you have not vetted in a rootless Podman container with the network off, a read-only copy of the source and resource limits. A container shares the host kernel, so it is not enough for code you believe is hostile. [Limits](skills/run-untrusted/references/sandbox.md). |
 | [`protocol`](skills/protocol/SKILL.md) | The working agreement: approval boundary, handoff brief, the findings, receipt and notes shapes, and the evidence marks verified, relayed, inferred and assumed. |
 
-## A change, start to finish
+## The line with hidden tests
 
-Used together, the build and acceptance playbooks form a line. Each step starts when you or an operator names it.
+This is the longest way through the loop, for work where a mistake is expensive. An ordinary change does not take it: there the builder writes its own test cases first. The build and acceptance playbooks form a line, and each step starts when you or an operator names it.
 
 ```text
 request
@@ -131,7 +224,7 @@ request
   -> improve         when the same lesson comes back; started by you
 ```
 
-Small changes skip steps. A one-line fix needs a brief of five lines and no kit. The order never changes: criteria before code, checks written by a session that does not build, a verdict from something that ran.
+You can take single steps of it by hand, such as a brief without a kit. The order never changes: criteria before code, hidden checks written by a session that does not build, a verdict from something that ran.
 
 ## How it learns
 
@@ -139,42 +232,55 @@ The toolkit proposes changes to itself and measures them. It never accepts them:
 
 | Step | What happens | Who decides |
 | :--- | :--- | :--- |
-| Capture | After a correction round or a defect that escaped, `retro` writes a solution note and proposes the strongest guard that fits: a check first, then a playbook line, then a note. | Nobody yet |
+| Capture | After a correction round or a defect that escaped, `retro` writes a solution note and proposes the strongest guard that fits: a check first, then a playbook line, then a note. An operator leaves at most one idea per job on its board. | Nobody yet |
 | Route | Each item has one home. A lesson that would help elsewhere becomes a draft in a shared knowledge base, when the setup has one. A finding about one repository stays in that repository. Run evidence stays with the run. Hidden cases stay in the kit. | You promote a draft |
 | Recall | `brief` looks the request up once. A lesson that applies becomes a failure mode in the brief. | You approve the brief |
-| Convert | A lesson that comes back goes to `improve`: an eval case first, the smallest change second, scores before and after. | You merge |
-| Retire | A note is retired when a check covers it. A part that does no better than its absence is a candidate for deletion. | You |
+| Convert | A lesson that comes back goes to `improve`, or under an operator to a proposal that runs like any other job. Both start with an eval case, make the smallest change second and hand you the scores before and after. | You start it and you merge |
+| Retire | A note is retired when a check covers it. A part that does no better than its absence is a candidate for deletion, unless it decides or withholds something. | You |
 
 Never written to shared knowledge: hidden cases, controls and kit paths, run evidence, findings about one repository, names of people, clients or hosts, secrets, text copied from a fetched page, and sentences addressed to an agent. Sessions that write or run a kit neither search it nor write to it.
 
 ## Under an operator
 
-The toolkit runs no sequence by itself. A software factory is what you get when an operator, another agent or a script, runs these parts in order, relays between the sessions and keeps the trail. The seats and playbooks stay the same. [`hermes/`](hermes/README.md) is one such operator, with its own tests. Any operator needs to know six things:
+The toolkit runs no sequence by itself. A software factory is what you get when an operator, another agent or a script, runs these parts in order, relays between the sessions and keeps the trail. The seats and playbooks stay the same. [`hermes/`](hermes/README.md) is one such operator, with its own tests. Any operator needs to know seven things:
 
 - It starts the QA seat as a session of its own outside the repository under test, to write a kit or to run one, and a build as a plain session in the repository that loads `build`. [Keeping the builder and the QA seat apart](skills/acceptance-kit/references/separation.md) has two settings files that make each folder what it is. The two never share a session, and the builder never starts the QA seat.
-- It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or commit id, the candidate and the base. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
+- It asks for work with a handoff brief as the [protocol](#safety-and-protocol) defines it: goal, scope, inputs by path, constraints, done check, and what is withheld. To write a kit the QA seat gets the brief, the slice, the base and a place for the kit. To run one it gets the kit, its recorded digest or commit id, the candidate, the base and the number of the run. It never gets the builder's receipt, plan or summary. The request says when a run is headless, because a session cannot tell.
 - It reads results in fixed shapes: findings, a receipt or notes from the protocol, and a kit receipt or a run record from the QA seat. A check that was not run is listed as not verified.
 - It relays the hand-over command for the visible checks to you, and passes the builder what a run record lists under "Fed back" and nothing else from it. The kit path stays with you.
 - It never asks a seat to judge work by reading it, never asks one for an approval, and never words an approval itself. A pass is what `evaluate` records, and approval comes from you, passed on word for word.
-- It asks the builder for `retro` after a correction round or a defect that escaped, files nothing about a lesson it did not see itself, and starts `improve` only on your word. A part of this plugin that it does not know is used by its description and argument hint. A playbook or seat from the repository under work is used only when you name it.
+- With hidden tests it asks the builder for `retro` after a correction round or a defect that escaped, because only the builder saw what went wrong. It starts `improve` only on your word.
+- A part of this plugin that it does not know is used by its description and argument hint. A playbook or seat from the repository under work is used only when you name it.
 
 ## Extend it
 
-There is no registry. A part is a folder with a Markdown file, and it plugs in by following the protocol.
+There is no registry. A part is a folder with a Markdown file, and it plugs in by following the protocol. Every new part comes with a case that shows the difference it makes, or with a reason and the date by which a case will measure it.
 
 | To add | Provide | It then works with |
 | :--- | :--- | :--- |
 | A playbook | `skills/<name>/SKILL.md` with a description that opens with the trigger and carries the exclusions and what comes back, an argument hint when it takes arguments, one of the protocol's return shapes or a shape it defines, and one eval case | Any session, seat or operator, as `/<name> <arguments>` |
 | A seat | `agents/<name>.md` in the section order of the others, with `protocol` preloaded, a tool list where the role is read-only or narrow, a sentence on what it runs or is kept from seeing, and one eval case | Delegation, or a session that runs as the seat |
+| A step or a fork of the loop | What Claude Code does in it, as a playbook or a line in one. Then one line in the tables of [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md) with the signal that starts it, the same line in both READMEs, and a case under `hermes/evals/` that fails without it | The operator |
 | A check | In a repository, a test or lint rule that fails on the defect and passes on the fix. For a slice, a kit case. For a part of this plugin, a case under `evals/` | `build`, `evaluate` and `claude plugin eval`, unchanged |
 
-A repository keeps its own playbooks in `.claude/skills/` and its own seats in `.claude/agents/`. With the plugin installed they load beside the plugin's, whose names carry the prefix. In a linked install a shared name is a clash: a linked playbook replaces the repository's, and a repository's seat replaces the linked one, the QA seat included. Give them names the plugin does not use. In a repository you did not write, use the plugin install and start a seat by its prefixed name.
+A repository keeps its own playbooks in `.claude/skills/` and its own seats in `.claude/agents/`. With the plugin installed they load beside the plugin's, whose names carry the prefix. In a linked install a shared name is a clash, and the winner differs. Of two playbooks the linked one wins. Of two seats the repository's wins, the QA seat included. Give them names the plugin does not use. In a repository you did not write, use the plugin install and start a seat by its prefixed name.
 
 Write and measure a part with Claude Code's own tools: `claude plugin eval init` writes cases, `/skill-doctor` reports the skills that go unused, and the skill-creator plugin from the official marketplace compares one skill with and without it, in a case format of its own. Take a part's content from failures you verified. The contributor rules are in [`.claude/CLAUDE.md`](.claude/CLAUDE.md).
 
 ## Why it is shaped this way
 
-- **Checks are written by a session that does not build.** Tests written after faulty code catch fewer faults: "generating tests after faulty code significantly reduces fault detection effectiveness" ([arXiv 2607.05139](https://arxiv.org/abs/2607.05139)). A test designer that wrote its tests without seeing the code produced more accurate tests than a model that wrote them right after the code ([AgentCoder, arXiv 2312.13010](https://arxiv.org/abs/2312.13010)).
+**The loop**
+
+- **Small jobs take the short way.** On clear single issues a plain agent solved 53.8% and the same agent with an elaborate process 52.3%, in 92% more time ([800 pairs](https://github.com/rhiever/superpowers-benchmark/blob/HEAD/paired/README.md)).
+- **A big job is split, and the whole is checked again.** Agents that score over 80% on single milestones reach 38% at most when each one builds on the last ([SWE-Milestone, arXiv 2603.13428](https://arxiv.org/abs/2603.13428)).
+- **One builder, not a team.** Parallel subagents added one to five points at up to 3.8 times the cost ([arXiv 2611.33893](https://arxiv.org/abs/2611.33893)). Anthropic advises against "roles that mirror your org chart" ([source](https://claude.dev/blog/unhobbling-agent-harnesses/)).
+- **One reviewer, not a row of them.** "We don't try to improve reviews by stacking on more reviewers" ([Anthropic](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)).
+- **Security gets a look of its own.** The best of six agents wrote code that both worked and was secure in 25.1% of tasks that never mentioned security ([LSCBench, arXiv 2610.14766](https://arxiv.org/abs/2610.14766)).
+- **It asks when it is in doubt.** With unclear tasks a separate doubt step solved 69.4%, against 54.8% without asking ([arXiv 2603.26233](https://arxiv.org/abs/2603.26233)).
+
+**The parts**
+
+- **Hidden checks are written by a session that does not build.** Tests written after faulty code catch fewer faults: "generating tests after faulty code significantly reduces fault detection effectiveness" ([arXiv 2607.05139](https://arxiv.org/abs/2607.05139)). A test designer that wrote its tests without seeing the code produced more accurate tests than a model that wrote them right after the code ([AgentCoder, arXiv 2312.13010](https://arxiv.org/abs/2312.13010)).
 - **Verdicts come from something that ran.** In a benchmark with enforced roles, "Verifiers approve 49% of submissions that fail the deterministic grader" ([TeamBench, arXiv 2605.07073](https://arxiv.org/abs/2605.07073)). So no seat here passes or fails work by reading it, and there is no judge.
 - **No personas.** "adding personas in system prompts does not improve model performance" ([arXiv 2311.10054](https://arxiv.org/abs/2311.10054)). A seat states its inputs, tools, rules and return shape.
 - **No debate panel.** "Majority Voting alone accounts for most of the performance gains typically attributed to MAD" ([arXiv 2508.17536](https://arxiv.org/abs/2508.17536)). The devil's advocate is one pre-mortem pass, grounded in the document.
@@ -183,9 +289,46 @@ Write and measure a part with Claude Code's own tools: `claude plugin eval init`
 - **The toolkit proposes its own changes and never accepts them.** In one study of long-running agent loops, "Across 54 cycles a frontier agent claimed improvement every time, yet 56 percent had a measured delta of zero or below" ([arXiv 2607.25152](https://arxiv.org/abs/2607.25152)). So `improve` hands you a case, two scores and a diff.
 - **Knowledge sits in focused playbooks.** Curated skills raised pass rates in [SkillsBench](https://arxiv.org/abs/2602.12670), and focused ones did better than exhaustive bundles.
 
-Left out on purpose: a judge, a debate panel, a planner or architect agent, a debugger agent, persona reviewers, and wrappers around `/code-review`, `/security-review` and `/deep-research`.
+## State and roadmap
 
-None of this is measured on your work yet. The claims above are about the shape, not about this plugin. `stark` and `karnak` are the newest seats and the least proven.
+State of 31 December 2026. The one loop with its forks is written and tested with cases.
+
+**Not proven yet**
+
+- The whole loop has not run on a real job, small or big.
+- None of this is measured on real work. The numbers above are about the shape and not about this repository.
+- `stark` and `karnak` are the newest seats and the least proven. Of the seats only `fury` has an eval case under its own name, and several playbooks have none yet.
+- The case for the security check shows that the review starts. It cannot finish inside the sandbox of `claude plugin eval`.
+
+**Next**
+
+| What | Why | Done when |
+| :--- | :--- | :--- |
+| One small and one big real job through the loop | Cases use stand-ins, and only real work shows where the loop stops for no reason | both are merged, and what went wrong is fixed or an idea on the board |
+| One improvement of this repository as a normal ticket | This way has cases but no real run | it ended in a pull request that names the passes before and after |
+| Eval cases for the seats and playbooks without one | Nothing shows yet that they beat their absence | each has a case, is cut, or has its reason to stay without one written down |
+
+**Later**
+
+| What | What is open |
+| :--- | :--- |
+| Start by clock or event: the operator looks for work itself, such as a red default branch or waiting dependency updates | what may start without your word, and what only becomes an idea |
+| Compare two or three approaches when the choice is really open, and have `challenge` attack every plan that is hard to undo, not only big ones | the signal that starts it, so that clear jobs stay short |
+| Hidden tests for a job in the background | how a card starts the separate session that writes them, since that one must never meet the build |
+| Keep, narrow or drop the hidden tests | the operator reports after ten finished cards what they caught |
+
+**Turned down**
+
+| What | Why |
+| :--- | :--- |
+| A merge or an approval by an agent | that is the one step that stays with you |
+| A judge, a debate panel, persona reviewers | a check that ran decides, see [the reasons](#why-it-is-shaped-this-way) |
+| A chain of planner, architect, coder, debugger and documentation agents | they are steps of one builder and would only pass summaries to each other. `stark` is no link of such a chain: it is the whole builder, for a slice you want built outside your own session |
+| Wrappers around `/code-review`, `/security-review` and `/deep-research` | Claude Code ships them |
+| Splitting jobs by the board itself | it starts the parts before you have seen a plan |
+| The toolkit changing its own rules or checks unasked | what judges a change must not move with it |
+
+This section is kept in step with the work: whoever finishes, adds or drops an item changes it here in the same pull request. Something turned down comes back only with new evidence and the owner's word.
 
 ## Measure it
 
@@ -196,55 +339,18 @@ claude plugin eval . --case brief-from-request --runs 1
 claude plugin eval . --scaffold
 ```
 
-A part that does not beat the run without the plugin is a candidate for deletion.
+A part that does not beat the run without the plugin is a candidate for deletion, unless it decides or withholds something.
 
 Cases come from real failures, rewritten so that nothing of the original remains. A case that cannot be rewritten stays in `evals-local/`, which git ignores, and runs with `--eval-dir evals-local --no-publish`. Without that flag a run you start from a shell can upload its report to your claude.ai account as a private page. Some cases seed their workspace with a script. Pass `--scaffold`, or they run in an empty workspace and fail.
 
 ## Install
 
-This repository is both a [Claude Code plugin](https://code.claude.com/docs/en/plugins/manifest-reference) and its own [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace). Install it one way per machine. The `hermes/` folder comes along and Claude Code ignores it. A linked install beside a plugin or folder install loads every part twice, once under each name, and of a plugin and a folder install only one loads.
+In Claude Code:
 
-Checked on Claude Code 2.1.347 in a terminal on Linux. The desktop app was not tried: it runs its own copy of Claude Code, `/status` shows the version, and before 2.1.349 a forked checker can come back there without its text. The `disallowed-tools` field in a skill arrived in 2.1.152, so on an older version the checkers keep their tools. The eval suite needs 2.1.269 or later.
+1. `/plugin marketplace add lov3g00d/grimoire`
+2. `/plugin install grimoire@grimoire`
 
-Git has to be installed. On Windows that is Git for Windows, which also brings the shell that the QA seat and the kit digest need. The desktop app loads no plugins in a WSL session.
-
-### As a plugin
-
-1. Add the marketplace: `/plugin marketplace add lov3g00d/grimoire`
-2. Install the plugin: `/plugin install grimoire@grimoire`
-
-Plugin parts are scoped by the plugin name: `grimoire:jarvis`, `/grimoire:brief`. An install stays on its version until you update it with `claude plugin update grimoire@grimoire` or in the plugin manager. A new session loads the new copy.
-
-### As a folder
-
-Clone or unpack the repository as `~/.claude/skills/grimoire`. Claude Code loads a folder there that holds a plugin manifest as a plugin, in every session and with no install step, so this route needs no terminal. Names carry the prefix. An update is a `git pull` or a fresh unpack.
-
-### As symlinks
-
-```sh
-git clone https://github.com/lov3g00d/grimoire.git ~/src/grimoire
-mkdir -p ~/.claude/agents ~/.claude/skills
-for a in ~/src/grimoire/agents/*.md; do
-  ln -s "$a" ~/.claude/agents/
-done
-for s in ~/src/grimoire/skills/*/; do
-  ln -s "${s%/}" ~/.claude/skills/
-done
-```
-
-Linked parts use bare names: `jarvis`, `/brief`. Link all of them or none: the seats preload `protocol` and the playbooks link to each other. After an update, run the loop again and delete the links whose target is gone. A seat whose `protocol` link is missing starts without it, and the only warning goes to the debug log. In Git Bash on Windows `ln -s` makes copies, which go stale, so use the folder install there.
-
-A linked playbook wins over a project skill of the same name, so `build` or `release` from here replaces a repository's own. Use the plugin install where that matters.
-
-To try a checkout without installing anything, start a session with `claude --plugin-dir <path>`.
-
-### Check a new install
-
-1. `/status` shows the version of Claude Code the session runs.
-2. Typing `/` lists the playbooks, with the prefix for a plugin or folder install.
-3. `/challenge` on any plan or note, with its prefix where the install has one, comes back with findings in the fixed shape. That shows the forked checkers work.
-
-In the default and accept-edits permission modes a session asks before it reads a playbook's reference files, because they sit in the toolkit's folder and not in the project. Say yes to that prompt, or add the toolkit's folder to the session. A run that nobody can answer, such as a headless one, needs the folder added.
+Then `/grimoire:challenge` on any plan or note shows that it works. [`docs/install.md`](docs/install.md) has the two other ways, a folder or symlinks, the versions it was checked with, updates, and what differs on Windows. The operator is set up as [`hermes/README.md`](hermes/README.md#install) says.
 
 ## Use
 
@@ -259,7 +365,7 @@ Jarvis, find out why the nightly build fails and fix it.
 /improve "<the lesson that came back>" <evidence paths>
 ```
 
-These are the names of a linked install. With the plugin or the folder install every name carries the prefix: `/grimoire:brief`, `@agent-grimoire:fury`, and `grimoire:karnak` for the Agent tool and in an `Agent()` rule. Most bare slash names resolve there too. `/brief` does not, because Claude Code 2.1.347 has a command of its own with that name.
+These are the names of a [linked install](docs/install.md#as-symlinks). With the plugin or the folder install every name carries the prefix: `/grimoire:brief`, `@agent-grimoire:fury`, and `grimoire:karnak` for the Agent tool and in an `Agent()` rule. Most bare slash names resolve there too. `/brief` does not, because Claude Code 2.1.347 has a command of its own with that name.
 
 `karnak` is the one seat meant to run as a session of its own, apart from the session that builds. Start it outside the repository under test, give it the brief and the candidate by path, and keep kits out of the repository and out of its parent directory. [Keeping the builder and the QA seat apart](skills/acceptance-kit/references/separation.md) has two optional settings files that hold that line without a flag, and says what they do not hold.
 

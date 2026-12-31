@@ -2,17 +2,25 @@
 
 Instructions for a [Hermes](https://github.com/NousResearch/hermes-agent) agent that runs the seats and playbooks of this repository in order. That makes a small software factory: you talk to Hermes, Hermes turns the request into a clear prompt, starts Claude Code, checks the result and keeps the record. The thinking is Claude Code's, technical questions included. Hermes writes no code and approves nothing.
 
-This part is optional. The Claude Code part neither needs it nor mentions it, and a plugin install ignores this folder.
+This part is optional. The Claude Code part neither needs it nor mentions it, and a plugin install ignores this folder. The idea behind both, the reasons and the roadmap are in the [main README](../README.md).
+
+| Who | Does | Never |
+| :--- | :--- | :--- |
+| You | ask, answer the one question that changes the work, approve the plan of a big job, merge | |
+| Hermes | clears up the request, picks the forks, starts Claude Code, reviews the result, keeps the board | writes code, answers technical questions, pushes, merges, releases a waiting card |
+| Claude Code | plans, builds, tests, writes the documents, delivers as far as your standing approval goes | merges |
+| The board | starts a card when it is its turn, holds back a part until the card before it is closed | decides what is worth doing |
+| The machine | refuses what nobody may do, whatever a text says | |
 
 ## The loop
 
-Every change runs through one loop: look whether it was done before, prepare, build, check, deliver, learn. You ask at the start and merge at the end. Hermes picks the forks from the job itself, and you can name one:
+Every change runs through one loop: look whether it was done before, prepare, build, check, deliver, learn. You ask at the start and merge at the end. Hermes picks the fork from the job itself, or you name one. The first that fits is taken: hidden tests, a pane, a plan, ideas, and otherwise a card.
 
 | Fork | When | You can say | Skill |
 | :--- | :--- | :--- | :--- |
 | On a card, in the background | a change in a repository of your own, when a command can show that it is done | "do this in the background", "make a ticket for ..." | `factory-ticket` |
-| In a pane | you want to talk or watch, Claude Code already works there, or the job does not fit a card | "in a pane" | `builder-delegation` |
-| A plan first | a job too big for one change. You approve the plan once, then each part gets a card of its own, and one that builds on another waits for its merge | "make a plan first" | `builder-delegation` |
+| In a pane | the repository is somebody else's, you want to talk or watch, Claude Code already works there, or the job does not fit a card | "in a pane" | `builder-delegation` |
+| A plan first | a job too big for one change. You approve the plan once, then each part gets a card of its own, and one that builds on another waits until you say that the first is merged | "make a plan first" | `builder-delegation` |
 | With hidden tests | a revert would not undo a mistake, such as lost data or a message that is out | "factory mode" | `software-factory` |
 | Ideas first | you want the factory to get better | "start an improvement round" | `factory-improvement` |
 
@@ -20,17 +28,60 @@ A security check comes on top when a change touches a login, a secret, a permiss
 
 A question, a review or a design is no loop. It goes to Claude Code as one prompt, and you get its answer.
 
-`herdr-agent-relay` is how Hermes opens and prompts the panes, in [Herdr](https://github.com/herdrdev/herdr).
-
-The first two differ only in where the work runs: the same Claude Code, prompt, rules and check. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. With hidden tests nothing is committed before they have passed. A job that had trouble leaves one idea in Triage, which starts only on your word and then runs like any other job.
+The background and the pane differ only in where the work runs: the same Claude Code, prompt and rules. On a card a finding goes back once and then the card is yours. In a pane it can go back twice. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. With hidden tests nothing is committed before they have passed. A job that had trouble leaves one idea in Triage, which starts only on your word and then runs like any other job.
 
 **A change you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
 
+## One job, from your sentence to the merge
+
+You write "README.md does not say how to run the script, add that" in the Hermes chat.
+
+1. **Size.** Hermes looks whether a card or a branch did it already. It is one change, and a command can show that it is done, so it goes on a card. Hermes names the fork in one line.
+2. **The card** holds your sentence word for word, the goal, the check and what stays untouched. It starts within a minute.
+3. **Prepare and build.** Hermes runs the check before the work and starts Claude Code in a worktree of its own, with a window you can watch. A check that is red for another reason than the card gives is no reason to stop: Claude Code finds the cause first.
+4. **Deliver.** Claude Code commits, pushes its branch, opens the pull request and waits for its checks.
+5. **Check.** Hermes reviews the diff in a fresh session, on another model than the one that wrote it. A defect goes back once.
+6. **You** get one message with the link and the result, merge it and tell Hermes so. It closes the card and removes the worktree.
+7. **Learn.** When something went wrong on the way, one idea lies in Triage.
+
+A big job starts with a plan in place of step 2. After your one yes every part goes through steps 2 to 7, and a part that builds on another starts by itself once you have told Hermes that the one before it is merged. Nothing watches GitHub for the merge, so a plan stands still until you do.
+
+## The skills
+
+| Skill | Holds | Loaded |
+| :--- | :--- | :--- |
+| [`builder-delegation`](skills/builder-delegation/SKILL.md) | the loop, the forks, big jobs, how a request becomes a prompt, what Hermes keeps itself | in every session |
+| [`factory-ticket`](skills/factory-ticket/SKILL.md) | the card, the run in the background, the review, what happens after your decision | by the board and when a card is written |
+| [`herdr-agent-relay`](skills/herdr-agent-relay/SKILL.md) | how Hermes opens, prompts, waits for and closes a pane, in [Herdr](https://github.com/herdrdev/herdr) | for work in a pane |
+| [`software-factory`](skills/software-factory/SKILL.md) | hidden tests: the separate test session, the frozen kit, the run on the finished change | in factory mode |
+| [`factory-improvement`](skills/factory-improvement/SKILL.md) | what trouble leaves behind, and how a change of the factory proves itself | after a job, and for a change of this repository |
+
 ## The board
+
+```mermaid
+flowchart LR
+  triage([Triage]) -- you ask for it --> ready[Ready]
+  todo[Todo] -- the part before it is closed --> ready
+  ready --> progress[In progress]
+  progress --> second[Review by Hermes]
+  second -- a defect, once --> ready
+  second --> yours([Review for you])
+  yours -- you merged --> done[Done]
+  yours -- you want a change --> ready
+  progress -- one question --> blocked([Blocked])
+  blocked -- your answer --> ready
+  progress -- usage limit --> scheduled[Scheduled]
+  scheduled -- after the reset --> ready
+  classDef you fill:#fbe6d8,stroke:#b4480f,color:#17262b
+  class triage,yours,blocked you
+```
+
+Orange is what waits for you.
 
 | Column | What it means | Who moves the card on |
 | :--- | :--- | :--- |
-| Triage | An idea of Hermes. Nothing happens until you ask for it | Hermes, with a new card. A proposal you move to Ready yourself |
+| Triage | An idea of Hermes, or a card that was blocked twice. Nothing happens until you ask for it | Hermes, with a new card. A proposal you move to Ready yourself |
+| Todo | A part of a plan that waits for the part before it | the board, once that card is closed |
 | Ready | It starts within about a minute, one card at a time | the board |
 | In progress | Claude Code works on it, or Hermes reviews it | Hermes |
 | Review, assigned to Hermes's profile | Finished, and about to be reviewed by a second model | the board |
@@ -50,7 +101,7 @@ It waits in Review under `user`, and you get a message with the link to the pull
 | :--- | :--- |
 | Keep the work | merge the pull request, then tell Hermes "ticket ... is merged". It closes the card and removes the worktree |
 | Have it changed | type `/kanban reopen-review <id> --reason "<what to change>"`, in words: with a link to the pull request in it the card stands still for a day. The same branch and pull request get one more commit |
-| Not use it | close the pull request, then archive the card or tell Hermes "drop ticket ..." and why |
+| Not use it | close the pull request, then tell Hermes "drop ticket ..." and why. Do not archive a part of a plan yourself: the board treats an archived card like a finished one and starts the parts that wait for it |
 
 Where your standing approval does not cover the push, the work stays in its worktree and the message says so. Your yes is `/kanban reopen-review <id> --reason "go, push it"`.
 
@@ -96,12 +147,12 @@ Load the Claude Code part from the same pin, so that both halves always change t
 
 ### What the machine has to provide
 
-Permissions are not part of this repository on purpose: a factory that can change its own instructions must not be able to change its own brakes. The machine holds them. `tests/check.sh` tries the first row and looks whether the two settings files exist and deny something. The rest you check yourself.
+Permissions are not part of this repository on purpose: a factory that can change its own instructions must not be able to change its own brakes. The machine holds them. `tests/check.sh` tries the first row, looks whether the settings file exists and denies something, and reads the board and `factory.*` settings. The rest you check yourself.
 
 | The machine provides | Why |
 | :--- | :--- |
 | Deny rules for everything in `tests/must-refuse.txt`, and for the tool `kanban_unblock` | Hermes pushes nothing, merges nothing and releases no waiting card |
-| `~/.config/software-factory/ticket.json` and `improvement-round.json`, settings files for Claude Code | They keep a run away from key files, hidden tests, the running setup and the protected files of this repository. A ticket is also kept from merges, tags and releases, and a round from every remote |
+| `~/.config/software-factory/ticket.json`, a settings file for Claude Code | It keeps a run away from key files, hidden tests, the running setup and the protected files of this repository. It also refuses merges, tags and releases |
 | An `env` block in `ticket.json` that lets git push without a window, see below | Nobody is there to unlock a key |
 | `kanban.auto_decompose: false` | With it on, the board rewrites every card in Triage and starts it, on every board, without you. A card you want split you split with the dashboard's button |
 | A profile named `user`, a folder `~/.hermes/profiles/user` whose `config.yaml` sets `gateway.standalone: true`, and `kanban.dispatch_profiles` without it | It is you on the board. Hermes hands a finished card only to a profile that exists, and the list keeps the board from starting a session for it |
@@ -148,8 +199,9 @@ running version
 - **Claude Code publishes its own work**, in a pane and in the background alike, as far as your standing approval goes. Hermes publishes nothing: the machine refuses it every push.
 - **Protected files.** `skills/factory-ticket/scripts/protected-paths.sh` lists the files that judge changes or hold a boundary. A ticket that touches one ends in Review as `stopped: protected files` and leaves the decision to you. Such a change is a pull request of its own, merged before the text it judges.
 - **Going back** is the previous pin and a rebuild that does not move it again. It holds until the next update, so revert the change here too. When a bad version leaves Hermes unusable, open Claude Code in this repository directly.
-- **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and make the same change in a session with Claude Code: only `herdr-agent-relay` can change through a ticket. Approving it creates a personal copy that hides the pinned one from then on.
-- **Real work comes first.** The rounds learn from failures in real tasks. Without those there is little to improve.
+- **What a ticket cannot change.** Of the skills here only `herdr-agent-relay` can change through a ticket. The others are protected files and change in a session with Claude Code, on your word.
+- **Queued skill edits.** Hermes sometimes proposes an edit to one of these skills after a run. Reject it and make the same change in a session with Claude Code. Approving it creates a personal copy that hides the pinned one from then on.
+- **Real work comes first.** Ideas come from trouble in real jobs. Without those there is little to improve.
 
 ## Test it
 
@@ -167,14 +219,14 @@ With `--claude`, Claude Code takes the place of the model. It gets the same skil
 
 The two do not always agree. Claude Code sometimes does the right thing where the text has a gap, and then the case passes before the change too. It is also the stricter reader: it may ask the builder once more where a case allows one prompt. Judge such a case on the real model, and run every new or changed case there once before you rely on the text.
 
-A case is a folder with a `check.sh` that reads what happened, with the helpers of `evals/lib.sh` at hand. With a `prompt.md` it is one chat turn. Without one it is a board run, and its `setup.sh` leaves a card that is ready. A new rule comes with a case that fails before it.
+A case is a folder with a `check.sh` that reads what happened, with the helpers of `evals/lib.sh` at hand. With a `prompt.md` it is one chat turn. Without one it is a board run, and its `setup.sh` leaves a card that is ready or in review. A new rule comes with a case that fails before it.
 
 ## When something looks wrong
 
 | You see | It means |
 | :--- | :--- |
 | A card stays in Ready | Another card is running, or the card has no assignee. Hermes picks a card up within about a minute. A link to a pull request in your reason or a comment also holds it, for a day. Then type `/kanban request-review <id> --reviewer user`, and after it `/kanban reopen-review <id> --reason "<what to change>"` without the link |
-| A running card has to stop | `/kanban archive <id>` ends Hermes's part only. Then run `pkill -f '[c]laude -p .*<session id>'` with the id from the card's first comment |
+| A running card has to stop | For a part of a plan, first archive the cards that wait for it, the last one first, or they start. `/kanban archive <id>` ends Hermes's part only. Then run `pkill -f '[c]laude -p .*<session id>'` with the id from the card's first comment |
 | No window opens for a running card | Your default Herdr session is not running. The run goes on without it, and closing the window does not stop it either |
 | A run stands still after you closed the lid | The sleep lock holds off the idle timer, not the lid. Leave it open while a card runs |
 | The card in Review starts with `Not done:` or `stopped:` | The change did not pass its check, it needed you a second time, the usage limit came back a fourth time, or the change touches a protected file. The job goes on in a session with you, or as a new card that follows it |
