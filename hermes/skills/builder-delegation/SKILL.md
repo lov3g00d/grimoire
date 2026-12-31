@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -34,17 +34,28 @@ Work that fits two rows is the builder's. The more depends on an answer, the les
 
 Your check of a result is a second opinion and not the verdict. It closes gaps and brings no design of its own. What it finds goes back to the builder as a question or a finding, or to the user. Do not settle it yourself.
 
-## Which loop
+## The loop
 
-| The user wants | Loop | Described in |
+A question, an investigation, a review, a design or research is one read-only prompt, as "Shape of each kind" says. Every change to code or configuration runs through one loop:
+
+| Step | What happens |
+| :- | :- |
+| Size | You look whether a card, a branch or a merged change did it already, and whether the user declined it before. |
+| Prepare | The builder reads the code, reproduces a bug and picks the approach. |
+| Build | The builder makes the change and runs its checks. |
+| Check | You hold the result against the user's own words. Findings go back, two rounds at most. |
+| Deliver | The builder delivers as far as the user's standing approval goes. The merge is the user's. |
+
+A fork changes where a part runs or adds one. Take the first that fits, on its signal or on the user's word, and name both in one line:
+
+| Fork | Signal | Skill |
 | :- | :- | :- |
-| an answer, a review, a design | question, investigate, review, design, research | this skill |
-| a change | the build loop, tier 1 | this skill |
-| a complex or risky change, "factory mode" | tier 2, with hidden tests | `software-factory` |
-| a small one-time job on a card, "a ticket", "in the background" | headless ticket | `factory-ticket` |
-| the factory itself to get better, "a round" | improvement round | `factory-improvement` |
+| hidden tests, in panes | "factory mode", or a mistake that a revert would not undo: the change touches security, data, or something that reaches others at once | `software-factory` |
+| in a pane | the repository belongs to somebody else, the user wants to talk, watch or decide on the way, the builder already works in that repository, or `factory-ticket` says that the job does not fit a card | this one |
+| the factory itself, "a round" | the user asks for the factory to get better | `factory-improvement` |
+| on a card, in the background | every other change in a repository the user owns, when a command can show that it is done. "Do this in the background" and "a ticket" always mean this one | `factory-ticket` |
 
-Load the named skill with `skill_view` before the first step of its loop. When you picked the loop and the user did not, name it in one line.
+Load the named skill with `skill_view` before the first step of its fork. A fork adds evidence or moves the work. It never removes a step, grants a permission or stands in for an approval.
 
 ## When to use
 
@@ -70,12 +81,12 @@ When the user reaches you through a messaging platform, read-only checks and the
 
 ## Shape of each kind
 
-- **Build** is a loop you run until only the user's review is left. When the build follows a ticket, read its card first: it holds what the run learned. Before the first prompt, ask the user about any open choice in what they want that changes what gets built. A question that goes unanswered is not an answer: stop and wait. A technical choice is the builder's: its plan names the default it takes and why, and you list those assumptions in your report. Then do not ask for sign-off between steps: the builder plans without changing anything, you review the plan against the request, the builder implements and delivers as far as the user's standing approval goes, you review the diff and run the tests that cover it, and findings that would fail a test, break something or go beyond the request go back to the builder, each with its file and line. Anything else is a note in your report, not another round. Then report what changed, what you checked and what is left for the user to decide. A choice the request does not settle, including a question the builder asks about what the user wants, still goes to the user. After two rounds of findings on the same plan or diff, whether you disagree or the fix has not held, stop and put the state to the user. For a change of a few lines in one file, skip the plan.
-- **Question**, **Investigate**, **Review**, **Design** and **Research** are read-only. Send one prompt that states the question, says "change nothing", and asks for findings with their evidence: the commands run and their output, file paths with line numbers, or sources with links. A quick question gets a short prompt: no plan, no tier, no card. For a question that belongs to no repository, your own working directory takes the place of one. Headless, use the plan command. Check the claims a conclusion rests on with read-only commands, as many as the cost of being wrong warrants, none for a quick question, and say which ones you checked.
+- **Build** is the loop above, and in a pane you run it until only the user's review is left. When the build follows a ticket, read its card first: it holds what the run learned. Before the first prompt, ask the user about any open choice in what they want that changes what gets built. A question that goes unanswered is not an answer: stop and wait. A technical choice is the builder's: its plan names the default it takes and why, and you list those assumptions in your report. Then do not ask for sign-off between steps: the builder plans without changing anything, you review the plan against the request, the builder implements and delivers as far as the user's standing approval goes, you review the diff and run the tests that cover it, and findings that would fail a test, break something or go beyond the request go back to the builder, each with its file and line. Anything else is a note in your report, not another round. Then report what changed, what you checked and what is left for the user to decide. A choice the request does not settle, including a question the builder asks about what the user wants, still goes to the user. After two rounds of findings on the same plan or diff, whether you disagree or the fix has not held, stop and put the state to the user. For a change of a few lines in one file, skip the plan.
+- **Question**, **Investigate**, **Review**, **Design** and **Research** are read-only. Send one prompt that states the question, says "change nothing", and asks for findings with their evidence: the commands run and their output, file paths with line numbers, or sources with links. A quick question gets a short prompt: no plan, no fork, no card. For a question that belongs to no repository, your own working directory takes the place of one. Headless, use the plan command. Check the claims a conclusion rests on with read-only commands, as many as the cost of being wrong warrants, none for a quick question, and say which ones you checked.
 - **Passing it on** changes nothing. The user gets the builder's answer in the builder's own words, with every number, condition and open point. Do not retell, correct or complete it, also when you would advise something else. A gap or an objection goes back to the builder before you report, or stands below the answer on a line of its own that starts with `Second opinion:`. Have a long result written to a file and pass on the path with the builder's own summary. A follow-up goes to the same conversation, resumed by its ID when its pane is closed.
 - **Change** is prepared, approved and run in three separate steps:
   1. The builder prepares the exact command, what it will alter and its rollback. You check that against the request and put all three to the user.
-  2. The decision is the user's. You never approve a change, and an earlier approval does not cover a later or different command. A standing approval in the user's own instructions to the builder covers the steps it names: the builder takes those itself, as part of the build. One exception: a proposal the user picked in an improvement round covers what `factory-improvement` says a pick covers, and nothing more, whatever the card says. In that round the builder commits locally, and the round's own steps replace the build loop and the tiers.
+  2. The decision is the user's. You never approve a change, and an earlier approval does not cover a later or different command. A standing approval in the user's own instructions to the builder covers the steps it names: the builder takes those itself, as part of the build. One exception: a proposal the user picked in an improvement round covers what `factory-improvement` says a pick covers, and nothing more, whatever the card says. In that round the builder commits locally, and the round's own steps replace the loop.
   3. When the user tells you to go ahead ("apply it", "run it", "ship it"), that is an instruction to relay, not to execute. Send the approval and the exact command to the same builder conversation and let the builder run it. Any permission prompt it raises is the user's to answer.
 
   Afterwards, verify the result with read-only commands and report what you checked. A change needs an attended builder session. If no builder is running, open one as the `herdr-agent-relay` skill sets out, or hand the command to the user. Never run it yourself.
@@ -99,15 +110,9 @@ The user often writes fast and short. Turn that into a prompt the builder can wo
 - Something unclear that would change the result is a question to the user before you send. Anything else goes in as an open point for the builder.
 - A question that is already clear goes as it is, with "change nothing".
 
-## Tiers
+## Hidden tests
 
-Pick the tier for a build from these rules before the first prompt, and name it in the report.
-
-- **Tier 0**: work you keep yourself under "When to use". No builder.
-- **Tier 1**: an ordinary build. Run the build loop as it stands.
-- **Tier 2**: the user asks for factory mode, or the build carries a clear signal of complexity or risk: it spans several components, the design is uncertain or not obvious, a regression would matter, or it changes security, data or something hard to undo. A gap in test coverage alone is not a signal. Load `software-factory` with `skill_view` and follow it on top of the build loop. The prompt for the build names the checkout that holds the visible checks and says not to commit. Prompt the builder to deliver only after the hidden tests have passed. When a signal picked this tier and not the user, name the signal in one line before you start.
-
-A tier only adds evidence steps. It never removes a step, grants a permission or stands in for an approval. Without a clear signal, stay at tier 1.
+`software-factory` comes on top of the loop. The prompt for the build names the checkout that holds the visible checks and says not to commit. Prompt the builder to deliver only after the hidden tests have passed. A gap in test coverage alone is not a signal for them, and neither is a large change.
 
 ## Reasoning effort
 

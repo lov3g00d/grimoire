@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.12.0"
+  version: "0.13.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -16,7 +16,7 @@ metadata:
 
 # Factory ticket
 
-A ticket is the build loop of `builder-delegation` in the background: the same builder, the same prompt, the same delivery, the same check. Only the way there differs. A card takes the place of the pane, a worker of the board starts Claude Code and waits for it, and another session of yours checks the result. The card is the memory: the request, every run and the result are on it.
+A ticket is the loop of `builder-delegation` on a card: the same builder, the same prompt, the same delivery, the same check. A card takes the place of the pane, a worker of the board starts Claude Code and waits for it, and another session of yours checks the result. The card is the memory: the request, every run and the result are on it.
 
 The `factory.*` settings stand below this text when the skill was loaded for you. When you opened it with `skill_view`, read them with `hermes config get skills.config --json`.
 
@@ -30,11 +30,11 @@ One job of one kind, in one repository the user owns, that can be thrown away wi
 | `feat`, `test`, `docs` | a small addition | fails |
 | `refactor`, `chore` | a mechanical change or a cleanup | passes, and has to pass afterwards |
 
-It does not fit when it is about performance, architecture or taste, when no command can show that it is done, or when it needs credentials, a remote or shared system, a deploy, a secret or a decision the card leaves open. No ticket touches a place listed in `factory.off_limits`, and none has a protected file of the factory's own repository as its goal (the list is the pattern in `scripts/protected-paths.sh`). Say what does not fit and offer the loop of `builder-delegation` that does.
+It does not fit when it is about performance, architecture or taste, when no command can show that it is done, or when it needs credentials, a remote or shared system, a deploy, a secret or a decision the card leaves open. No ticket touches a place listed in `factory.off_limits`, and none has a protected file of the factory's own repository as its goal (the list is the pattern in `scripts/protected-paths.sh`). Say what does not fit, and take the fork of `builder-delegation` that does.
 
 ## 2. The card
 
-Write it when the user asks for a ticket or wants a job done in the background. When three cards already wait in Review for the user, say so first.
+Write it when the user asks for a ticket, wants a job done in the background, or asks for a change that `builder-delegation` sends to a card. The user need not name the card. When three cards already wait in Review for the user, say so first.
 
 `hermes kanban --board software-factory create "task: <slug>" --body "$body" --assignee default --skill factory-ticket --max-runtime 2h --idempotency-key "task:<repository>:<slug>" --completion-contract local-only`
 

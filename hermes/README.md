@@ -4,21 +4,24 @@ Instructions for a [Hermes](https://github.com/NousResearch/hermes-agent) agent 
 
 This part is optional. The Claude Code part neither needs it nor mentions it, and a plugin install ignores this folder.
 
-## The loops
+## The loop
 
-| You want | You say | Skill | How Claude Code runs |
+Every change runs through one loop: look whether it was done before, prepare, build, check, deliver. You ask at the start and merge at the end. Hermes picks the forks from the job itself, and you can name one:
+
+| Fork | When | You can say | Skill |
 | :--- | :--- | :--- | :--- |
-| An answer, a review, a design | the question | `builder-delegation` | in a pane you can watch |
-| A change | the change, and how you will know it is done | `builder-delegation` | in a pane |
-| A risky or complex change | the same, and "factory mode" | `software-factory` | in panes, with hidden tests written by a separate session |
-| A small one-time job in the background | "make a ticket for ...", or "do this in the background: ..." | `factory-ticket` | headless, with a window you can watch, then a review by Hermes |
-| A better factory | "start an improvement round" | `factory-improvement` | in panes, with a test before and after |
+| On a card, in the background | a change in a repository of your own, when a command can show that it is done | "do this in the background", "make a ticket for ..." | `factory-ticket` |
+| In a pane | you want to talk or watch, Claude Code already works there, or the job does not fit a card | "in a pane" | `builder-delegation` |
+| With hidden tests | a revert would not undo a mistake: security, data, something that reaches others at once | "factory mode" | `software-factory` |
+| On the factory itself | you want it to get better | "start an improvement round" | `factory-improvement` |
+
+A question, a review or a design is no loop. It goes to Claude Code as one prompt, and you get its answer.
 
 `herdr-agent-relay` is how Hermes opens and prompts the panes, in [Herdr](https://github.com/herdrdev/herdr).
 
-A ticket is the second row in the background: the same Claude Code, prompt, rules and check, with a card in place of the pane. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. In factory mode nothing is committed before the hidden tests have passed. An improvement round ends with local commits on its own branch, whatever the standing approval says.
+The first two differ only in where the work runs: the same Claude Code, prompt, rules and check. In both, Claude Code delivers a change as far as the standing approval in your own Claude Code instructions goes. Without one it leaves the change uncommitted. With hidden tests nothing is committed before they have passed. An improvement round ends with local commits on its own branch, whatever the standing approval says.
 
-The last two loops run on the board. **A ticket you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas and proposals for an improvement round wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
+Cards and improvement rounds run on the board. **A change you ask for in a chat at your machine starts by itself.** One you ask for through a messaging platform waits in Blocked, because Hermes cannot tell a forwarded text from your own words there, and so does one where your words leave open whether it should start now. You release it with `/kanban unblock <id> --reason "go"`. Hermes's own ideas and proposals for an improvement round wait in Triage. The machine refuses Hermes the commands that release a waiting card. How a new card is created is a rule in the text, tested by cases, and not a refusal.
 
 ## The board
 

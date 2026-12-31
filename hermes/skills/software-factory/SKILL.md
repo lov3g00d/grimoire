@@ -1,9 +1,9 @@
 ---
 name: software-factory
-description: Factory mode and Tier 2 builds, with kit, holdout and retro.
+description: Hidden tests for a change that is hard to undo.
 license: MIT
 metadata:
-  version: "0.9.1"
+  version: "0.10.0"
   hermes:
     tags: [acceptance, delivery, verification]
     related_skills: [builder-delegation, herdr-agent-relay]
@@ -15,18 +15,15 @@ metadata:
 
 # Software factory
 
-Factory mode adds independent acceptance to the `builder-delegation` build loop: freeze checks before implementation, keep the fixtures from the implementing builder, and run them on the result. Before adding a standing agent, name the gap, the distinct decision or evidence it owns, and why an existing role or deterministic check cannot cover it. Pilot optional specialists on a real task before making them permanent; keep one accountable writer per candidate so parallel reviews cannot race edits. If an additional code reviewer is warranted and approved under `builder-delegation`, give it a distinct question about risks or requirements the tests cannot resolve; do not duplicate the holdout.
+This fork adds independent acceptance to the loop of `builder-delegation`, which names the operator, the builder and the user: freeze checks before implementation, keep the fixtures from the implementing builder, and run them on the result. Before adding a standing agent, name the gap, the distinct decision or evidence it owns, and why an existing role or deterministic check cannot cover it. Pilot optional specialists on a real task before making them permanent; keep one accountable writer per candidate so parallel reviews cannot race edits. If an additional code reviewer is warranted and approved under `builder-delegation`, give it a distinct question about risks or requirements the tests cannot resolve; do not duplicate the holdout.
 
 Bundle required setup decisions once. In an attended run, advance through calibration, implementation, routine checks and evidence recording without asking the user to confirm each step. Post short milestones to the Factory card before long waits and as evidence arrives; use chat for real decisions, blockers, and one completion receipt. Bundle card creation and result recording with the task setup approval rather than asking separately for routine milestones. Interrupt for material scope or risk decisions, an actual trust or permission prompt, widening access, a separately gated action, or a blocker the bounded correction loop cannot resolve. On timeout, reconcile the original session and receipt before retrying so a late reply does not launch duplicate work. Aim for proactive intake and a resumable, exception-driven loop: automate routine coordination and evidence before expanding authority. Routing and verification are yours; research, planning, implementation and technical evaluation are the builder's. Quiet while attended is not permission for unattended execution. A scheduled scout, an unattended build and a release are different scopes; verify the active policy and obtain separate authorization for a new lane.
 
 ## Roles and handoffs
 
-- **Operator:** one Hermes operator, the only coordinator. Picks the tier, writes the contract, relays prompts, checks the evidence and reports. Writes no code.
-- **Builder:** one accountable attended builder that owns technical decisions and the implementation. `builder-delegation` says which agent that is.
 - **Specialists:** conditional. A subagent or named persona works under the builder on one scoped question, inside the builder's limits, and never sees the holdout. This skill does not authorize one: the builder's existing rules and the task must allow it. A persona is a domain label, not a workflow role or a second coordinator. Agent Teams are not the default.
-- **Evaluator:** Tier 2 only. A separate builder conversation from the implementer that authors and freezes the checks: not one of the implementer's subagents and not a conversation that saw the implementation. It need not be a different model or a standing reviewer.
+- **Evaluator:** a separate builder conversation from the implementer that authors and freezes the checks: not one of the implementer's subagents and not a conversation that saw the implementation. It need not be a different model or a standing reviewer.
 - **Checks:** the frozen suite and the project's gates decide pass or fail.
-- **User:** product decisions and every consequential approval. Evidence informs an approval and never stands in for one.
 
 Each handoff names who hands to whom, the artifact and its fingerprint (commit, diff digest or suite digest), what was left undone, and the approval status. Step 8 holds the rest.
 
@@ -57,9 +54,9 @@ The builder side runs the seats and playbooks of this repository, Grimoire, link
 - A pass is what `/evaluate` recorded, for the candidate the record names. A change after it, a review fix included, needs a new run. No seat approves, and you never word an approval: pass the user's words on as given.
 - Domain rules are playbooks the builder loads by itself (`iac`, `release`, `database`, `observability`, `defense`, `host`, `prose`). `jarvis` takes one long self-contained task and `fury` one research question, both under the builder. `/source-check <document>` after agent research and `/threat-model` before a risky brief are the builder's to run, both advisory. `loki` is the user's to start.
 
-## When to Use
+## When to use
 
-When `builder-delegation` routes a build to Tier 2, which is the default path for complex or risky builds, or when the user asks for factory mode. Tier 0 and Tier 1 work, tickets and improvement rounds do not load this skill. It needs a change a command can check. If a meaningful independent check is impossible, report factory acceptance as blocked; don't silently substitute ordinary review. For a setup question, distinguish installed skills (`skill_view`), configured `skills.auto_load`, and behavior observed in a fresh session. Describe prospective routing or classifiers as proposals until exercised; a discoverable skill is not an enforced gate. Before adding a remote decision advisor such as Jev, follow `references/decision-advisors.md`; a preview or shadow scaffold is not a live integration.
+On the signal `builder-delegation` names for this fork, or when the user asks for factory mode. It needs a change a command can check. If a meaningful independent check is impossible, report acceptance as blocked; don't silently substitute ordinary review. Before adding a remote decision advisor such as Jev, follow `references/decision-advisors.md`.
 
 ## Procedure
 
