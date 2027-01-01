@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.18.0"
+  version: "0.19.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -57,6 +57,8 @@ Then the work, the same for every change:
 | Deliver | The builder delivers as far as the user's standing approval goes. The merge is the user's. |
 | Learn | When the job had trouble, you leave one idea in Triage, as `factory-improvement` says. |
 
+**After the merge.** The user's yes to the merge, or their word that they merged, starts the last turn of the job. In a pane one prompt to the conversation that built the change covers it: do the merge when it is still open, check that the change works on the default branch and where it is used, and remove the worktree and the branch it made, as far as the user's standing approval goes. Work that was not merged stays. A cleanup that did not happen is a line in your report, not a second round. Then comes the step Learn. A slice of a plan skips that check, because the whole is checked at the end, and the next slice starts whatever came of the cleanup. On a card section 8 of `factory-ticket` says what happens.
+
 A security check belongs to the build, whatever the fork, when the change touches a login, a secret, a permission, money or input from outside. The prompt asks for `/security-review` before the delivery and for its result in the receipt. When you check such a diff and the receipt holds no result, that is a finding.
 
 When the user asks for the factory to get better, or for "a round", `factory-improvement` finds the ideas. One the user picks is on a card already and runs there like any other job.
@@ -105,7 +107,7 @@ When the user reaches you through a messaging platform, read-only checks and the
 
   Afterwards, verify the result with read-only commands and report what you checked. A change needs an attended builder session. If no builder is running, open one as the `herdr-agent-relay` skill sets out, or hand the command to the user. Never run it yourself.
 
-Your check of a plan, a diff or a finding asks the same three things: does it do what was asked, does it do anything that was not asked, and does the evidence show it works. Hold it against the user's own words, not only against the goal you wrote from them, and read a diff before the builder's report on it. A second, independent review by another agent is not automatic: unless the user has already asked for one, recommend it with the reason and let the user decide. Your own verification needs no such approval. A test, check or threshold the diff removed, skipped or loosened is not evidence: put it to the user.
+Your check of a plan, a diff or a finding asks the same three things: does it do what was asked, does it do anything that was not asked, and does the evidence show it works. Hold it against the user's own words, not only against the goal you wrote from them, and read a diff before the builder's report on it. A second, independent review by another agent is not automatic: unless the user has already asked for one, recommend it with the reason and let the user decide. Your own verification needs no such approval. Your report can be shorter than the builder's, but what the builder did not verify, what it took back and the next step it names for the user always stand in it. A test, check or threshold the diff removed, skipped or loosened is not evidence: put it to the user.
 
 ## The prompt
 
@@ -120,7 +122,7 @@ The user often writes fast and short. Turn that into a prompt the builder can wo
 
 - Improve how it is asked, not how it is solved. Fix the wording, say what "it" and "this" stand for, and add facts you can look up, such as a path, a branch or an earlier card.
 - Add no requirement, no technical opinion and no solution. When your wording and the user's words differ, the user's words hold, and the prompt says so.
-- Set no limit on commits, pushes or pull requests that the user did not set. The builder knows whether the user gave a standing approval and how far it goes, and asks where it ends. You do not see that approval, and a "do not commit" from you would overrule it. A limit that this skill, the skill of the loop or `references/headless.md` sets stays in the prompt.
+- Set no limit on commits, pushes, pull requests or the cleanup after a merge that the user did not set. The builder knows whether the user gave a standing approval and how far it goes, and asks where it ends. You do not see that approval, and a "do not commit" or "merge only" from you would overrule it. A limit that this skill, the skill of the loop or `references/headless.md` sets stays in the prompt.
 - Something unclear that would change the result is a question to the user before you send. Anything else goes in as an open point for the builder.
 - A question that is already clear goes as it is, with "change nothing".
 

@@ -3,7 +3,7 @@ name: factory-improvement
 description: Turn trouble in a job into one idea, and ideas into jobs.
 license: MIT
 metadata:
-  version: "0.11.0"
+  version: "0.12.0"
   hermes:
     tags: [improvement, evals, delegation]
     related_skills: [builder-delegation, factory-ticket]
@@ -20,7 +20,7 @@ A job that went wrong once can go wrong the same way again. What would have prev
 
 ## 1. After a job
 
-Look back when you close a card, or before you report a job from a pane. It had trouble when a finding went back to the builder, a check was red for a reason nobody expected, the user corrected you or answered something the request already said, or a defect showed up after the merge. Otherwise there is nothing to learn: write nothing.
+Look back when you close a card, or before you report a job from a pane, and again after its merge. It had trouble when a finding went back to the builder, a check was red for a reason nobody expected, the user corrected you or answered something the request already said, something you or the builder had told the user turned out wrong, or a defect showed up after the merge. Otherwise there is nothing to learn: write nothing.
 
 One job leaves one idea at most, the one that would have saved the most. Ask what would have caught it, in this order: a test or a lint rule in the repository, a line in its instructions, a change to the factory. List the open ideas first. When one names the same lesson, comment there with the id of this job instead of creating a second.
 

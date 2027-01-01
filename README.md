@@ -301,11 +301,11 @@ Write and measure a part with Claude Code's own tools: `claude plugin eval init`
 
 ## State and roadmap
 
-State of 31 December 2026. The loop with its four questions is written and tested with cases.
+State of 2 January 2027. The loop with its four questions is written and tested with cases.
 
 **Not proven yet**
 
-- The whole loop has not run on a real job, small or big.
+- One small real job has gone through the loop, a big one has not.
 - None of this is measured on real work. The numbers above are about the shape and not about this repository.
 - `stark` and `karnak` are the newest seats and the least proven. Of the seats only `fury` has an eval case under its own name, and several playbooks have none yet.
 - The case for the security check shows that the review starts. It cannot finish inside the sandbox of `claude plugin eval`.
@@ -314,7 +314,7 @@ State of 31 December 2026. The loop with its four questions is written and teste
 
 | What | Why | Done when |
 | :--- | :--- | :--- |
-| One small and one big real job through the loop | Cases use stand-ins, and only real work shows where the loop stops for no reason | both are merged, and what went wrong is fixed or an idea on the board |
+| One big real job through the loop | Cases use stand-ins, and only real work shows where the loop stops for no reason | it is merged, and what went wrong is fixed or an idea on the board |
 | One improvement of this repository as a normal ticket | This way has cases but no real run | it ended in a pull request that names the passes before and after |
 | Eval cases for the seats and playbooks without one | Nothing shows yet that they beat their absence | each has a case, is cut, or has its reason to stay without one written down |
 
