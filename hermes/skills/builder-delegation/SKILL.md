@@ -3,7 +3,7 @@ name: builder-delegation
 description: Use for any technical question, discussion, lookup, investigation, review, plan, design or research, and for any change to code or to a system. A builder agent does the thinking and the work; you create, route and track the tasks and give a second opinion on the result.
 license: MIT
 metadata:
-  version: "0.16.0"
+  version: "0.17.0"
   hermes:
     tags: [delegation, routing, approval]
     related_skills: [herdr-agent-relay, software-factory, factory-ticket, factory-improvement]
@@ -36,37 +36,38 @@ Your check of a result is a second opinion and not the verdict. It closes gaps a
 
 ## The loop
 
-A question, an investigation, a review, a design or research is one read-only prompt, as "Shape of each kind" says. Every change to code or configuration runs through one loop:
+A question, an investigation, a review, a design or research is one read-only prompt, as "Shape of each kind" says. Every change to code or configuration runs through one loop. It starts with four questions, in this order:
+
+| Question | Answer |
+| :- | :- |
+| Is it clear? | Look whether a card, a branch or a merged change did it already, and whether the user declined it before. Ask now for a choice that is the user's and changes what gets built. |
+| Is it too big for one change? | Usually not. It may be when it holds several behaviours that pass or fail by themselves, crosses unrelated parts of the code, or its diff would be too large to review in one sitting. The builder settles that once it has read the code: "A big task" below. |
+| Would a revert undo a mistake? | Usually. When it would not, as with lost data or a message that is out, or when the user says "factory mode", hidden tests come on top: `software-factory`. |
+| Where does it run? | In a pane, where the user can watch and talk. On a card in the background only when the user says so, as in "in the background" or "make a ticket": `factory-ticket`. Hidden tests, a repository of somebody else and a job that skill calls unfit need a pane all the same: say why. |
+
+An answer other than the usual one is a fork. No answer settles another: a task can be too big and hard to undo at once, and then every slice of it gets its own answer to the last two questions. Tell the user in one line which forks you took, and load a named skill with `skill_view` before the first step of its fork. A fork adds evidence or moves the work. It never removes a step, grants a permission or stands in for an approval.
+
+Then the work, the same for every change:
 
 | Step | What happens |
 | :- | :- |
-| Size | You look whether a card, a branch or a merged change did it already, and whether the user declined it before. Then you decide whether it is one change or a big task. |
 | Prepare | The builder reads the code, picks the approach and writes one to five test cases that fail. |
 | Build | The builder makes the change, with the documents that describe it, and runs its checks. |
 | Check | You hold the result against the user's own words. Findings go back, two rounds at most. |
 | Deliver | The builder delivers as far as the user's standing approval goes. The merge is the user's. |
 | Learn | When the job had trouble, you leave one idea in Triage, as `factory-improvement` says. |
 
-A fork changes where a part runs or adds one. Take the first that fits, on its signal or on the user's word, and name both in one line:
+A security check belongs to the build, whatever the fork, when the change touches a login, a secret, a permission, money or input from outside. The prompt asks for `/security-review` before the delivery and for its result in the receipt. When you check such a diff and the receipt holds no result, that is a finding.
 
-| Fork | Signal | Skill |
-| :- | :- | :- |
-| hidden tests, in panes | "factory mode", or a mistake that a revert would not undo, such as lost data or a message that is out | `software-factory` |
-| in a pane | the repository belongs to somebody else, the user wants to talk, watch or decide on the way, the builder already works in that repository, or `factory-ticket` says that the job does not fit a card | this one |
-| a plan first | a big task: it holds more than one behaviour that can pass or fail by itself, crosses unrelated parts of the code, or its diff would be too large to review in one sitting | "A big task" below |
-| ideas first | the user asks for the factory to get better, "a round" | `factory-improvement` |
-| on a card, in the background | every other change in a repository the user owns, when a command can show that it is done. "Do this in the background" and "a ticket" always mean this one | `factory-ticket` |
-
-Load the named skill with `skill_view` before the first step of its fork. A fork adds evidence or moves the work. It never removes a step, grants a permission or stands in for an approval.
-
-On top of any fork comes a security check when the change touches a login, a secret, a permission, money or input from outside. The prompt asks for `/security-review` before the delivery and for its result in the receipt. When you check such a diff and the receipt holds no result, that is a finding.
+When the user asks for the factory to get better, or for "a round", `factory-improvement` finds the ideas. One the user picks is on a card already and runs there like any other job.
 
 ## A big task
 
-1. Send the builder the request with `/brief`, "change nothing" and the order to put the brief into its answer. It cuts the work into slices that can each be merged alone. Then have it run `/challenge` on the brief and correct what holds.
-2. Show the user the plan: the goal, and one line for each slice with its check. An open choice stands in it with the answer the builder recommends, so ask nothing before it. Ask once for the whole plan. This is the one approval the task needs before its pull requests.
-3. After the yes, save the brief as a file outside the repository and create one card for each slice as `factory-ticket` says, in one go. The user asked for them with that yes. A slice that builds on another is linked to it and waits for its merge. The first one starts by itself.
-4. A slice that does not fit a card runs in a pane when its turn comes. When a slice shows that the plan is wrong, stop and show the user the changed plan.
+1. **Look before you split.** Send the builder the request with `/brief`, "change nothing" and the order to put the brief into its answer. It reads the code and says whether one change is enough: then go on with that one. Otherwise it cuts the work into slices that can each be merged alone, as few as that takes. Have it run `/challenge` on the brief and correct what holds.
+2. **One approval.** Show the user the plan: the goal, one line for each slice with its check, and the check of the whole. An open choice stands in it with the answer the builder recommends, so ask nothing before it. Ask once for the whole plan. This is the one approval the task needs before its pull requests.
+3. **Slice by slice.** After the yes, have the builder save the brief as a file outside the repository, with the user's yes in it. Every slice is a job of its own with a builder session of its own, started with `/build <path of the brief> <slice>`. Take them one at a time in the order of the plan. After one is delivered, go on by yourself with the next that builds on nothing unmerged. When there is none, report and wait. The user's word that a slice is merged starts the next one: check it with `gh pr view <link> --json state`, have it ticked in the brief and ask nothing. In the background every slice gets a card, all in one go, as `factory-ticket` says.
+4. **A slice that is still too big.** The builder sees that when it reads the code for the slice, and hands back a split before it changes anything. When goal and scope stay those of the plan, go on with that split, and let your report say which slice was split and into what. On a card `factory-ticket` says how. When they grow, show the user the changed plan and ask. A piece of a split slice is not split again: stop and put it to the user. The same holds when a slice shows that the plan is wrong.
+5. **The whole.** After the last merge, check the slices together yourself, as section 8 of `factory-ticket` says.
 
 A user who wants no plan says so: then it is one change.
 

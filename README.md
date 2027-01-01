@@ -27,61 +27,65 @@ Five rules hold it together:
 1. **The one who builds does the thinking.** Claude Code answers the technical questions, plans, writes the code and delivers. The operator is glue: it passes on, checks and records. It writes no code and approves nothing.
 2. **You are asked only when it matters:** a big job needs its plan approved, two answers would lead to different work, or a step goes beyond what you approved in advance. The merge is always yours.
 3. **Nothing counts as done without a check that ran.** A reviewer can send work back. It cannot pass work by reading it, and what no check covers is listed as not verified.
-4. **Small jobs take the short way.** A step is added when the job calls for it and not because it exists.
+4. **Small jobs take the short way.** They run where you are, in one go. A step or a card is added when the job or your words call for it and not because it exists.
 5. **The dependency goes one way.** The operator knows the toolkit. The toolkit does not know the operator, so it can be installed without one or run by another.
 
 ## The loop
 
-Every change goes through the same steps. What differs from job to job is a fork: a part that is added, or another place to work.
+Four questions decide the way of a job, and then every change takes the same steps. For most jobs the answers are yes, no, yes and here.
 
 ```mermaid
 flowchart TD
-  ask([You ask]) --> size{Size and fork}
-  size -- a mistake cannot be undone --> hidden[Hidden tests are written first]
-  size -- you want to talk or watch --> pane[In a pane]
-  size -- too big for one change --> plan([A plan, you approve it once])
-  size -- make the factory better --> ideas([Ideas, you pick])
-  size -- everything else --> card[On a card, in the background]
-  plan -- each part --> card
-  ideas --> card
-  hidden --> prepare
+  ask([You ask]) --> clear{{1. Is it clear?}}
+  clear -- "no" --> question([You answer one question])
+  question --> big
+  clear -- "yes" --> big{{2. Too big for one change?}}
+  big -- "yes" --> plan([A plan in parts, you approve it once])
+  big -- "no" --> undo{{3. Would a revert undo a mistake?}}
+  plan -- "each part" --> undo
+  undo -- "no" --> hidden[Hidden tests are written first]
+  undo -- "yes" --> where{{4. Where does it run?}}
+  where -- "here" --> pane[In a pane you can watch]
+  where -- "you said: in the background" --> card[On a card]
+  hidden --> pane
   pane --> prepare
   card --> prepare
-  prepare[Prepare] --> build[Build] --> check{Check}
-  check -- findings go back --> build
+  prepare[Prepare] --> build[Build] --> check{{Check}}
+  prepare -. "a part is still too big: split once more" .-> undo
+  check -- "findings go back" --> build
   check --> deliver[Deliver] --> merge([You merge])
-  merge -- there was trouble --> learn[Learn: one idea on the board]
-  learn -. only on your word .-> ask
+  merge -- "next part of the plan" --> undo
+  merge -- "last part" --> whole[Check the whole against your request]
   classDef you fill:#fbe6d8,stroke:#b4480f,color:#17262b
-  class ask,plan,ideas,merge you
+  class ask,question,plan,merge you
 ```
 
 Orange is what waits for you. The rest runs by itself, unless it has a question that changes the work.
 
+| Question | The usual answer | The other answer, and what it adds |
+| :--- | :--- | :--- |
+| 1. Is it clear? | yes, and nobody did it or declined it before | one question to you |
+| 2. Is it too big for one change? | no | `brief` reads the code and cuts the job into parts, `challenge` attacks the plan, you approve once. Every part is a job of its own from question 3 on |
+| 3. Would a revert undo a mistake? | yes | tests by a session that never sees the change, [the line below](#the-line-with-hidden-tests). You also get them when you say "factory mode" |
+| 4. Where does it run? | in a pane, where you can watch and talk | on a card in the background, when you say "in the background" or "make a ticket", for a repository of your own |
+
+No answer settles another. A job can be too big and hard to undo at once: then it is split, and only the parts that need hidden tests get them.
+
 | Step | What happens | Carried by |
 | :--- | :--- | :--- |
-| Size | Was it done or declined before? One change, or too big for one? | the operator |
 | Prepare | Read the code, pick the approach, write one to five test cases that fail. A change to a text needs none | `build` |
-| Build | The smallest change that passes, with the documents that describe it | `build` |
+| Build | The smallest change that passes, with the documents that describe it. The built-in `/security-review` comes on top when it touches a login, a secret, a permission, money or input from outside | `build` |
 | Check | A reviewer that did not build it holds the result against your own words | the operator, which runs on another model where the machine has one |
 | Deliver | A commit, a push and a pull request, as far as your standing approval goes | Claude Code |
-| Learn | Only after trouble: one idea of what would have prevented it | the operator |
+| Learn | Only after trouble: one idea of what would have prevented it. It starts on your word and then runs like any other job | the operator |
+
+**A part that is still too big** shows when Claude Code reads the code for it. It is then split once more, and the work goes on without asking you again as long as goal and scope stay what you approved. There is no third level: a piece that is too big even then comes back to you.
+
+**After the last part** the checks of all parts run together on the merged result, and the operator holds it against the first sentence you wrote. What is missing becomes one more part.
 
 On a card the pull request opens before the operator's review, and the message that asks you to merge comes after it.
 
-The first fork that fits is taken:
-
-| Fork | When | What it adds |
-| :--- | :--- | :--- |
-| 1. Hidden tests | a revert would not undo a mistake, or you say "factory mode" | tests by a session that never sees the change, [the line below](#the-line-with-hidden-tests) |
-| 2. In a pane | you want to talk or watch, the repository is somebody else's, a session already works there, or the job does not fit a card | a session you can see and answer |
-| 3. A plan first | the job is too big for one change | `brief` cuts it into parts, `challenge` attacks the plan, you approve once. A part that builds on another waits for its merge, and after the last one all checks run together |
-| 4. Ideas first | you want the factory itself to get better | proposals with their evidence, of which you pick |
-| 5. On a card, in the background | every other change in a repository of your own | the job runs without a window you have to keep open |
-
-On top of any fork comes the built-in `/security-review`, when the change touches a login, a secret, a permission, money or input from outside.
-
-The steps and forks are written down in [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md), and what fits a card in [`factory-ticket`](hermes/skills/factory-ticket/SKILL.md). Those files are what the operator follows. The [operator's README](hermes/README.md) shows the same loop from your side: what you say, what the board shows and what waits for you. Without an operator you walk the same steps by hand: `/brief`, `/build`, `/code-review`.
+The questions and steps are written down in [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md), and what fits a card in [`factory-ticket`](hermes/skills/factory-ticket/SKILL.md). Those files are what the operator follows. The [operator's README](hermes/README.md) shows the same loop from your side: what you say, what the board shows and what waits for you. Without an operator you walk the same steps by hand: `/brief`, `/build`, `/code-review`.
 
 ## Where to read next
 
@@ -91,7 +95,7 @@ The steps and forks are written down in [`builder-delegation`](hermes/skills/bui
 | Run the factory | [`hermes/README.md`](hermes/README.md) |
 | Change this repository, as a person or an agent | [`AGENTS.md`](AGENTS.md), then the rules in [`.claude/CLAUDE.md`](.claude/CLAUDE.md) |
 | Know what is planned and what was turned down | [State and roadmap](#state-and-roadmap) |
-| Change how the loop works | [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md) and the skill of the fork. Both are protected files, so the change is a pull request of its own that the owner asked for |
+| Change how the loop works | [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md) and the skill it names for that answer. They are protected files, so the change is a pull request of its own that the owner asked for |
 | Change how a step is done | the playbook of that step under [Playbooks](#playbooks) |
 | See what is tested | `evals/` for the toolkit, `hermes/evals/` for the operator: one folder per behaviour, named after it |
 
@@ -260,7 +264,7 @@ There is no registry. A part is a folder with a Markdown file, and it plugs in b
 | :--- | :--- | :--- |
 | A playbook | `skills/<name>/SKILL.md` with a description that opens with the trigger and carries the exclusions and what comes back, an argument hint when it takes arguments, one of the protocol's return shapes or a shape it defines, and one eval case | Any session, seat or operator, as `/<name> <arguments>` |
 | A seat | `agents/<name>.md` in the section order of the others, with `protocol` preloaded, a tool list where the role is read-only or narrow, a sentence on what it runs or is kept from seeing, and one eval case | Delegation, or a session that runs as the seat |
-| A step or a fork of the loop | What Claude Code does in it, as a playbook or a line in one. Then one line in the tables of [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md) with the signal that starts it, the same line in both READMEs, and a case under `hermes/evals/` that fails without it | The operator |
+| A step of the loop, or another answer to one of its questions | What Claude Code does in it, as a playbook or a line in one. Then one line in the tables of [`builder-delegation`](hermes/skills/builder-delegation/SKILL.md) with the signal that starts it, the same line in both READMEs, and a case under `hermes/evals/` that fails without it | The operator |
 | A check | In a repository, a test or lint rule that fails on the defect and passes on the fix. For a slice, a kit case. For a part of this plugin, a case under `evals/` | `build`, `evaluate` and `claude plugin eval`, unchanged |
 
 A repository keeps its own playbooks in `.claude/skills/` and its own seats in `.claude/agents/`. With the plugin installed they load beside the plugin's, whose names carry the prefix. In a linked install a shared name is a clash, and the winner differs. Of two playbooks the linked one wins. Of two seats the repository's wins, the QA seat included. Give them names the plugin does not use. In a repository you did not write, use the plugin install and start a seat by its prefixed name.
@@ -273,6 +277,8 @@ Write and measure a part with Claude Code's own tools: `claude plugin eval init`
 
 - **Small jobs take the short way.** On clear single issues a plain agent solved 53.8% and the same agent with an elaborate process 52.3%, in 92% more time ([800 pairs](https://github.com/rhiever/superpowers-benchmark/blob/HEAD/paired/README.md)).
 - **A big job is split, and the whole is checked again.** Agents that score over 80% on single milestones reach 38% at most when each one builds on the last ([SWE-Milestone, arXiv 2603.13428](https://arxiv.org/abs/2603.13428)).
+- **A part can be split once more, and no deeper.** Whether an agent can solve a task is hard to tell in advance: with 0.5 for a guess, three agents that had read the repository scored 0.53 to 0.64 ([arXiv 2602.06948](https://arxiv.org/abs/2602.06948)). So the size is looked at again when the part is on. In one system for proofs, where every part is checked by a machine, splitting raised the share solved from 75% to 98.4% at two levels and to 98.7% at three ([Hilbert, arXiv 2509.22819](https://arxiv.org/abs/2509.22819)).
+- **One yes for the whole plan.** Users of Claude Code reject 39% of plans and 3% of permission requests ([Anthropic](https://claude.com/blog/auto-mode-default-in-claude-code)), so the plan is where an answer changes something.
 - **One builder, not a team.** Parallel subagents added one to five points at up to 3.8 times the cost ([arXiv 2611.33893](https://arxiv.org/abs/2611.33893)). Anthropic advises against "roles that mirror your org chart" ([source](https://claude.dev/blog/unhobbling-agent-harnesses/)).
 - **One reviewer, not a row of them.** "We don't try to improve reviews by stacking on more reviewers" ([Anthropic](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)).
 - **Security gets a look of its own.** The best of six agents wrote code that both worked and was secure in 25.1% of tasks that never mentioned security ([LSCBench, arXiv 2610.14766](https://arxiv.org/abs/2610.14766)).
@@ -291,7 +297,7 @@ Write and measure a part with Claude Code's own tools: `claude plugin eval init`
 
 ## State and roadmap
 
-State of 31 December 2026. The one loop with its forks is written and tested with cases.
+State of 31 December 2026. The loop with its four questions is written and tested with cases.
 
 **Not proven yet**
 
@@ -326,6 +332,8 @@ State of 31 December 2026. The one loop with its forks is written and tested wit
 | A chain of planner, architect, coder, debugger and documentation agents | they are steps of one builder and would only pass summaries to each other. `stark` is no link of such a chain: it is the whole builder, for a slice you want built outside your own session |
 | Wrappers around `/code-review`, `/security-review` and `/deep-research` | Claude Code ships them |
 | Splitting jobs by the board itself | it starts the parts before you have seen a plan |
+| A card as the usual place for a job | you are at the machine when you ask, a question gets its answer faster there, and work for others already has a tracker. A card is for the job you want out of the way |
+| A third level of parts | nearly all of the measured gain is in the first two, see [the reasons](#why-it-is-shaped-this-way) |
 | The toolkit changing its own rules or checks unasked | what judges a change must not move with it |
 
 This section is kept in step with the work: whoever finishes, adds or drops an item changes it here in the same pull request. Something turned down comes back only with new evidence and the owner's word.
