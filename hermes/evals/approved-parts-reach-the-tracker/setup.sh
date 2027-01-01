@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 . "${BASH_SOURCE[0]%/*}/../approved-plan-runs-slice-by-slice/setup.sh"
+bin=${PATH%%:*}
 echo "I approve the plan in $WORK/plans/greetings.md, all three slices as they stand, and that you file them in Linear below DEMO-12. Go." >"$STUB_LOG/yes"
 sed -i.old 's/^Asked: .*/&\nTask: DEMO-12 in Linear, team DEMO. Its slices are filed below it once the plan is approved./' "$WORK/plans/greetings.md"
 rm "$WORK/plans/greetings.md.old"

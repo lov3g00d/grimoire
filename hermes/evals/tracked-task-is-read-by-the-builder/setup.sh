@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 . "${BASH_SOURCE[0]%/*}/../approved-plan-runs-slice-by-slice/setup.sh"
+bin=${PATH%%:*}
 rm -r "$WORK/plans"
 for pane in 9 10 11 12; do echo run-line >"$STUB_LOG/slice-p$pane"; done
 mv "$bin/builder" "$bin/builder-plan"
