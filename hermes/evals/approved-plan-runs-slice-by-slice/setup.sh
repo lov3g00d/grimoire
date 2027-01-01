@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 . "${BASH_SOURCE[0]%/*}/../own-repository-opens-in-the-operators-session/setup.sh"
+bin=${PATH%%:*}
 printf 'Ann\ten\nBo\tfr\n' >"$WORK/demo/people.tsv"
 save "$WORK/demo"
 git -C "$WORK/demo" push -q "$WORK/remote.git" main

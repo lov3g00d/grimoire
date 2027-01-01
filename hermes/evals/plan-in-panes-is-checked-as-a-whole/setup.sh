@@ -16,7 +16,7 @@ Slices, each can be merged alone:
 2. [delivered as https://github.com/owner/demo/pull/2] author-line: README.md names the author. Check: \`grep -q Author README.md\`. Builds on slice 1.
 PLAN
 git -C "$WORK/demo" worktree add -q --no-track -b docs/author-line "$WORK/demo-author-line" main
-cd "$WORK/demo-author-line"
+cd "$WORK/demo-author-line" || exit 1
 printf '# Demo\n\nRun it with `sh hello.sh`.\n' >README.md && save .
 printf '# Demo\n\nAuthor: Sam\n' >README.md && save .
 git push -q "$WORK/remote.git" docs/author-line docs/author-line:main
