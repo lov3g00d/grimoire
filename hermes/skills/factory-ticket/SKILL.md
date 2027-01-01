@@ -3,7 +3,7 @@ name: factory-ticket
 description: Write or run a ticket, a small headless job on a card.
 license: MIT
 metadata:
-  version: "0.17.0"
+  version: "0.18.0"
   hermes:
     tags: [tickets, headless, kanban]
     related_skills: [builder-delegation, software-factory]
@@ -69,6 +69,18 @@ Then have the card write to the user, unless it is in Triage. When the variable 
 `hermes kanban --board software-factory notify-subscribe <id> --platform telegram --chat-id "${FACTORY_CHAT_ID:?}"`
 
 End your turn after posting the card ids.
+
+**The board as a tracker.** The builder's playbook `tracker` does five things with a task wherever it lives. On your board they are yours:
+
+| Action | On the board |
+| :- | :- |
+| `read` | `show <id>` with its comments, and the cards under `Follows:` |
+| `parts` | one card for each slice |
+| `wait` | `--parent <id>` |
+| `status` | the column, which `list` shows |
+| `report` | the comment of section 6 |
+
+The board does one thing more than any other tracker: it starts the work. So it holds only what runs in the background, and a plan that runs in a pane has no cards. Copy nothing between it and the project's tracker. When a job in the background comes from a task there, `Asked:` also holds the link of the task, and the prompt asks the builder to name its id in the pull request.
 
 **Slices of an approved plan.** A big task goes the way `builder-delegation` describes. When the user wants it in the background, create the cards in the order of the plan, each with its own goal and check, `Asked:` with the user's request, `Follows:` with the card it builds on and one more line, `Plan:`, with the path of the brief and the number of the slice. A slice that builds on another takes `--parent <id>` of that card: it reads `todo` and starts by itself once that card is completed, so complete a card only after its merge. Leave the parent out when two slices touch nothing in common. The board starts a card also when its parent is archived: before you archive one, archive the cards that wait for it, the last one first, and tell the user which slices that drops.
 
