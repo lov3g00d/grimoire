@@ -48,8 +48,9 @@ You write "README.md does not say how to run the script, add that" in the Hermes
 2. **Prepare and build.** Hermes opens a tab with Claude Code in the repository, or uses the one that already works on this, and sends it your sentence with the goal and the check around it. Claude Code works in a worktree of its own. You can watch and type there at any time.
 3. **Deliver.** Claude Code commits, pushes its branch, opens the pull request and waits for its checks.
 4. **Check.** Hermes reads the diff on another model than the one that wrote it, and runs the tests that cover it. A defect goes back.
-5. **You** get the link and the result in the chat, and merge. Hermes closes the tab it opened and names the id that brings the conversation back.
-6. **Learn.** When something went wrong on the way, one idea lies in Triage.
+5. **You** get the link and the result in the chat, with what nobody could check. Hermes closes the tab it opened and names the id that brings the conversation back.
+6. **Merge.** You merge and tell Hermes, or you say "merge it" and Claude Code does it. Claude Code then checks that the change works on `main` and removes its branch and worktree.
+7. **Learn.** When something went wrong on the way, one idea lies in Triage.
 
 With "in the background" at the end of your sentence step 2 is a card in place of a tab. It holds your sentence word for word, the goal, the check and what stays untouched, and it starts within a minute. Claude Code runs without a window you have to keep open, the review comes from a fresh session of Hermes, and you get one message with the link. Tell Hermes when you have merged: it closes the card and removes the worktree.
 
